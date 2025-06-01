@@ -22,6 +22,3 @@
 
 5. `npm run build` to build the app for production
 
-## App's features:
-
--
