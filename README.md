@@ -1,24 +1,69 @@
-# National championate backend
+# National Championship Backend
 
-### A backend part of the national championship web-app
+Backend для системы управления национальными чемпионатами, построенный на GraphQL API.
 
-## How to run the app?
+## Технологии
 
-### Prerequesites:
+- Node.js + TypeScript
+- Apollo Server (GraphQL)
+- Prisma (ORM)
+- PostgreSQL
+- JWT аутентификация
 
-- npm
+## Установка и запуск
 
-- docker
+1. Установите зависимости:
+```bash
+npm install
+```
 
-### Installation steps:
+2. Запустите PostgreSQL:
+```bash
+npm run start-postgres
+```
 
-1. Run docker daemon
+3. Выполните миграции:
+```bash
+npm run migrate
+```
 
-2. Create a container via `npm run start-postgres`
+4. Запустите сервер разработки:
+```bash
+npm run dev
+```
 
-3. Run migrations via `npm run migrate`
+## API
 
-4. `npm run dev` for development mode
+GraphQL endpoint: `http://localhost:5000/graphql`
 
-5. `npm run build` to build the app for production
+### Основные операции:
+
+- **Аутентификация**: signup, signin
+- **Пользователи**: получение профиля, обновление аватара
+- **События**: создание, обновление, удаление, просмотр
+- **Регистрации**: регистрация/отмена на события
+
+## Структура проекта
+
+```
+src/
+├── index.ts          # Точка входа приложения
+├── schema.ts         # GraphQL схема
+├── resolvers.ts      # GraphQL резолверы
+├── context.ts        # Контекст GraphQL
+├── db.ts            # Подключение к базе данных
+├── validators.ts     # Валидация данных
+└── utils/
+    └── logger.ts     # Логирование
+```
+
+## Переменные окружения
+
+Создайте файл `.env` со следующими переменными:
+
+```
+DATABASE_URL="postgresql://username:password@localhost:5432/database_name"
+JWT_SECRET="your-secret-key"
+PORT=5000
+```
 

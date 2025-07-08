@@ -11,6 +11,8 @@ export const typeDefs = gql`
     createdAt: DateTime!
     updatedAt: DateTime!
     events: [Event!]!
+    isAdmin: Boolean
+    registrations: [EventRegistration!]!
   }
 
   type Event {
@@ -23,6 +25,15 @@ export const typeDefs = gql`
     createdAt: DateTime!
     updatedAt: DateTime!
     createdBy: User!
+    registrations: [EventRegistration!]!
+  }
+
+  type EventRegistration {
+    id: ID!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+    user: User!
+    event: Event!
   }
 
   type AuthPayload {
@@ -34,6 +45,9 @@ export const typeDefs = gql`
     me: User
     events: [Event!]!
     event(id: ID!): Event
+    myRegistrations: [EventRegistration!]!
+    eventParticipants(eventId: ID!): [User!]!
+    user(id: ID!): User
   }
 
   type Mutation {
@@ -46,6 +60,17 @@ export const typeDefs = gql`
       location: String!
       imageUrl: String
     ): Event!
+    updateEvent(
+      id: ID!
+      title: String
+      description: String
+      date: DateTime
+      location: String
+      imageUrl: String
+    ): Event!
+    updateAvatar(avatar: String!): User!
     deleteEvent(id: ID!): Event!
+    registerForEvent(eventId: ID!): EventRegistration!
+    unregisterFromEvent(eventId: ID!): EventRegistration!
   }
 `;
