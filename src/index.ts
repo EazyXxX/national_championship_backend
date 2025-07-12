@@ -32,9 +32,11 @@ async function startServer() {
   app.use(morgan("dev"));
   app.use(express.json());
 
-  // Раздача аватарок
+  // Раздача статических файлов
   app.use('/uploads/avatars', express.static(path.join(process.cwd(), 'uploads', 'avatars')));
-  // Роут для загрузки
+  app.use('/uploads/events', express.static(path.join(process.cwd(), 'uploads', 'events')));
+  
+  // Роуты для загрузки
   app.use('/upload', uploadRoutes);
 
   app.use(
@@ -49,7 +51,9 @@ async function startServer() {
   app.listen(PORT, () => {
     logger.info(`🚀 Server ready at http://localhost:${PORT}/graphql`);
     logger.info(`📁 Avatars upload at http://localhost:${PORT}/upload/avatar`);
+    logger.info(`📁 Events upload at http://localhost:${PORT}/upload/event-image`);
     logger.info(`🖼️  Avatars static at http://localhost:${PORT}/uploads/avatars/`);
+    logger.info(`🖼️  Events static at http://localhost:${PORT}/uploads/events/`);
   });
 }
 

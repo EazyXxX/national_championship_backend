@@ -3,14 +3,33 @@ import path from 'path';
 import fs from 'fs';
 import type { Request } from 'express';
 
+// Создать папки для файлов, если не существуют
 const avatarDir = path.join(process.cwd(), 'uploads', 'avatars');
+const eventDir = path.join(process.cwd(), 'uploads', 'events');
+
 if (!fs.existsSync(avatarDir)) {
   fs.mkdirSync(avatarDir, { recursive: true });
 }
+if (!fs.existsSync(eventDir)) {
+  fs.mkdirSync(eventDir, { recursive: true });
+}
 
-const storage = multer.diskStorage({
+// Storage для аватарок
+const avatarStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     cb(null, avatarDir);
+  },
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const name = Date.now() + '-' + Math.round(Math.random() * 1e9) + ext;
+    cb(null, name);
+  }
+});
+
+// Storage для картинок событий
+const eventStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, eventDir);
   },
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname);
@@ -32,12 +51,23 @@ const fileFilter = (
 };
 
 export const uploadAvatar = multer({
-  storage,
+  storage: avatarStorage,
   fileFilter,
   limits: { fileSize: 5 * 1024 * 1024 }
 }).single('avatar');
 
+export const uploadEventImage = multer({
+  storage: eventStorage,
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 }
+}).single('eventImage');
+
 export function getAvatarUrl(filename: string): string {
   const baseUrl = process.env.BASE_URL || 'http://localhost:5000';
   return `${baseUrl}/uploads/avatars/${filename}`;
+}
+
+export function getEventImageUrl(filename: string): string {
+  const baseUrl = process.env.BASE_URL || 'http://localhost:5000';
+  return `${baseUrl}/uploads/events/${filename}`;
 } 
