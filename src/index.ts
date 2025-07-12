@@ -8,6 +8,7 @@ import { typeDefs } from "./schema";
 import { resolvers } from "./resolvers";
 import { createLogger } from "./utils/logger";
 import { context } from "./context";
+import uploadRoutes from "./routes/upload";
 
 const logger = createLogger();
 const app = express();
@@ -31,6 +32,11 @@ async function startServer() {
   app.use(morgan("dev"));
   app.use(express.json());
 
+  // Раздача аватарок
+  app.use('/uploads/avatars', express.static(path.join(process.cwd(), 'uploads', 'avatars')));
+  // Роут для загрузки
+  app.use('/upload', uploadRoutes);
+
   app.use(
     "/graphql",
     expressMiddleware(server, {
@@ -42,6 +48,8 @@ async function startServer() {
 
   app.listen(PORT, () => {
     logger.info(`🚀 Server ready at http://localhost:${PORT}/graphql`);
+    logger.info(`📁 Avatars upload at http://localhost:${PORT}/upload/avatar`);
+    logger.info(`🖼️  Avatars static at http://localhost:${PORT}/uploads/avatars/`);
   });
 }
 
