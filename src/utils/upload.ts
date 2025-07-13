@@ -62,6 +62,19 @@ export const uploadEventImage = multer({
   limits: { fileSize: 5 * 1024 * 1024 }
 }).single('eventImage');
 
+export const uploadMultipleEventImages = multer({
+  storage: eventStorage,
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 }
+}).array('eventImages', 5); // Максимум 5 файлов
+
+// Универсальная загрузка изображений событий (принимает любое имя поля)
+export const uploadEventImageAny = multer({
+  storage: eventStorage,
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 }
+}).any();
+
 export function getAvatarUrl(filename: string): string {
   const baseUrl = process.env.BASE_URL || 'http://localhost:5000';
   return `${baseUrl}/uploads/avatars/${filename}`;

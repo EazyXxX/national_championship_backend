@@ -36,6 +36,13 @@ npm run dev
 
 GraphQL endpoint: `http://localhost:5000/graphql`
 
+### Upload endpoints:
+- `POST /upload/avatar` - загрузка аватара пользователя
+- `POST /upload/event-image` - загрузка одного изображения события
+- `POST /upload/images/event` - загрузка одного изображения события (совместимость с фронтендом)
+- `POST /upload/images/events` - загрузка множественных изображений событий (до 5 файлов)
+- `GET /upload/event/:eventId/carousel` - карусель изображений события
+
 ### Основные операции:
 
 - **Аутентификация**: signup, signin
@@ -44,6 +51,68 @@ GraphQL endpoint: `http://localhost:5000/graphql`
 - **Регистрации**: регистрация/отмена на события
 
 ### Примеры GraphQL запросов:
+
+#### Создание события с множественными изображениями:
+```graphql
+mutation CreateEvent($title: String!, $description: String!, $date: DateTime!, $location: String!, $imageUrls: [String!]) {
+  createEvent(
+    title: $title
+    description: $description
+    date: $date
+    location: $location
+    imageUrls: $imageUrls
+  ) {
+    id
+    title
+    imageUrl
+    imageUrls
+    images {
+      id
+      imageUrl
+    }
+  }
+}
+```
+
+#### Обновление события с множественными изображениями:
+```graphql
+mutation UpdateEvent($id: ID!, $title: String, $description: String, $date: DateTime, $location: String, $imageUrls: [String!]) {
+  updateEvent(
+    id: $id
+    title: $title
+    description: $description
+    date: $date
+    location: $location
+    imageUrls: $imageUrls
+  ) {
+    id
+    title
+    imageUrl
+    imageUrls
+    images {
+      id
+      imageUrl
+    }
+  }
+}
+```
+
+#### Получение событий с изображениями:
+```graphql
+query GetEvents {
+  events {
+    id
+    title
+    description
+    imageUrl
+    imageUrls
+    images {
+      id
+      imageUrl
+    }
+  }
+}
+```
 
 #### Удаление аватара пользователя:
 ```graphql

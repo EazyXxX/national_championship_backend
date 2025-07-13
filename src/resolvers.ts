@@ -8,6 +8,9 @@ import { deleteAvatarFile } from "./utils/upload";
 export const resolvers: {
   Query: QueryResolvers;
   Mutation: MutationResolvers;
+  Event: {
+    imageUrls: (parent: Event) => string[];
+  };
 } = {
   Query: {
     me: (_parent, _args, context: Context): Maybe<ResolversTypes['User']> => {
@@ -22,6 +25,7 @@ export const resolvers: {
         include: {
           createdBy: true,
           registrations: true,
+          images: true,
         },
       });
     },
@@ -31,6 +35,7 @@ export const resolvers: {
         include: {
           createdBy: true,
           registrations: true,
+          images: true,
         },
       });
     },
@@ -136,7 +141,7 @@ export const resolvers: {
     },
     createEvent: async (
       _parent,
-      { title, description, date, location, imageUrl },
+      { title, description, date, location, imageUrl, imageUrls },
       { prisma, user }: Context
     ): Promise<any> => {
       if (!user) {
@@ -149,6 +154,7 @@ export const resolvers: {
           throw new GraphQLError("Invalid date format. Please use ISO 8601 format (YYYY-MM-DDTHH:mm:ss.sssZ)");
         }
 
+        // Создаем событие с основным изображением
         const event = await prisma.event.create({
           data: {
             title,
@@ -161,6 +167,7 @@ export const resolvers: {
           include: {
             createdBy: true,
             registrations: true,
+            images: true,
           },
         });
 
@@ -168,7 +175,31 @@ export const resolvers: {
           throw new GraphQLError("Failed to create event");
         }
 
-        return event;
+        // Если переданы дополнительные изображения, создаем записи EventImage
+        if (imageUrls && imageUrls.length > 0) {
+          await Promise.all(
+            imageUrls.map(imageUrl =>
+              prisma.eventImage.create({
+                data: {
+                  imageUrl,
+                  eventId: event.id,
+                },
+              })
+            )
+          );
+        }
+
+        // Получаем обновленное событие с изображениями
+        const updatedEvent = await prisma.event.findUnique({
+          where: { id: event.id },
+          include: {
+            createdBy: true,
+            registrations: true,
+            images: true,
+          },
+        });
+
+        return updatedEvent;
       } catch (error) {
         if (error instanceof GraphQLError) {
           throw error;
@@ -178,7 +209,7 @@ export const resolvers: {
     },
     updateEvent: async (
       _parent,
-      { id, title, description, date, location, imageUrl },
+      { id, title, description, date, location, imageUrl, imageUrls },
       { prisma, user }: Context
     ): Promise<any> => {
       if (!user) {
@@ -191,6 +222,7 @@ export const resolvers: {
           include: {
             createdBy: true,
             registrations: true,
+            images: true,
           },
         });
 
@@ -221,8 +253,41 @@ export const resolvers: {
           include: {
             createdBy: true,
             registrations: true,
+            images: true,
           },
         });
+
+        // Если переданы новые изображения, обновляем их
+        if (imageUrls !== undefined) {
+          // Удаляем старые изображения
+          await prisma.eventImage.deleteMany({
+            where: { eventId: id }
+          });
+
+          // Создаем новые изображения
+          if (imageUrls && imageUrls.length > 0) {
+            await Promise.all(
+              imageUrls.map(imageUrl =>
+                prisma.eventImage.create({
+                  data: {
+                    imageUrl,
+                    eventId: id,
+                  },
+                })
+              )
+            );
+          }
+
+          // Получаем обновленное событие с новыми изображениями
+          return prisma.event.findUnique({
+            where: { id },
+            include: {
+              createdBy: true,
+              registrations: true,
+              images: true,
+            },
+          });
+        }
 
         return updatedEvent;
       } catch (error) {
@@ -305,6 +370,7 @@ export const resolvers: {
           include: {
             createdBy: true,
             registrations: true,
+            images: true,
           },
         });
 
@@ -321,6 +387,7 @@ export const resolvers: {
           include: {
             createdBy: true,
             registrations: true,
+            images: true,
           },
         });
 
@@ -347,6 +414,7 @@ export const resolvers: {
           include: {
             createdBy: true,
             registrations: true,
+            images: true,
           }
         });
 
@@ -379,6 +447,7 @@ export const resolvers: {
               include: {
                 createdBy: true,
                 registrations: true,
+                images: true,
               }
             }
           }
@@ -423,6 +492,7 @@ export const resolvers: {
               include: {
                 createdBy: true,
                 registrations: true,
+                images: true,
               }
             }
           }
@@ -445,6 +515,7 @@ export const resolvers: {
               include: {
                 createdBy: true,
                 registrations: true,
+                images: true,
               }
             }
           }
@@ -457,6 +528,12 @@ export const resolvers: {
         }
         throw new GraphQLError("Failed to unregister from event: " + (error as Error).message);
       }
+    },
+  },
+  Event: {
+    imageUrls: (parent) => {
+      if (!parent.images) return [];
+      return parent.images.map((img: any) => img.imageUrl);
     },
   },
 };

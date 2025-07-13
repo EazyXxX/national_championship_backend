@@ -22,10 +22,20 @@ export const typeDefs = gql`
     date: DateTime!
     location: String!
     imageUrl: String
+    images: [EventImage!]!
+    imageUrls: [String!]!
     createdAt: DateTime!
     updatedAt: DateTime!
     createdBy: User!
     registrations: [EventRegistration!]!
+  }
+
+  type EventImage {
+    id: ID!
+    imageUrl: String!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+    event: Event!
   }
 
   type EventRegistration {
@@ -59,6 +69,7 @@ export const typeDefs = gql`
       date: DateTime!
       location: String!
       imageUrl: String
+      imageUrls: [String!]
     ): Event!
     updateEvent(
       id: ID!
@@ -67,6 +78,7 @@ export const typeDefs = gql`
       date: DateTime
       location: String
       imageUrl: String
+      imageUrls: [String!]
     ): Event!
     updateAvatar(avatar: String!): User!
     deleteUserAvatar: User!

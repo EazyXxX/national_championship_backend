@@ -32,6 +32,16 @@ model Event {
   createdBy   User     @relation(fields: [userId], references: [id])
   userId      String
   registrations EventRegistration[]
+  images      EventImage[]
+}
+
+model EventImage {
+  id        String   @id @default(uuid())
+  imageUrl  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId   String
 }
 
 model EventRegistration {

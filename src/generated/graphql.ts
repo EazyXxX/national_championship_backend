@@ -34,9 +34,20 @@ export type Event = {
   description: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   imageUrl?: Maybe<Scalars['String']['output']>;
+  imageUrls: Array<Scalars['String']['output']>;
+  images: Array<EventImage>;
   location: Scalars['String']['output'];
   registrations: Array<EventRegistration>;
   title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type EventImage = {
+  __typename?: 'EventImage';
+  createdAt: Scalars['DateTime']['output'];
+  event: Event;
+  id: Scalars['ID']['output'];
+  imageUrl: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
 };
 
@@ -67,6 +78,7 @@ export type MutationCreateEventArgs = {
   date: Scalars['DateTime']['input'];
   description: Scalars['String']['input'];
   imageUrl?: InputMaybe<Scalars['String']['input']>;
+  imageUrls?: InputMaybe<Array<Scalars['String']['input']>>;
   location: Scalars['String']['input'];
   title: Scalars['String']['input'];
 };
@@ -110,6 +122,7 @@ export type MutationUpdateEventArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
   imageUrl?: InputMaybe<Scalars['String']['input']>;
+  imageUrls?: InputMaybe<Array<Scalars['String']['input']>>;
   location?: InputMaybe<Scalars['String']['input']>;
   title?: InputMaybe<Scalars['String']['input']>;
 };
@@ -226,7 +239,8 @@ export type ResolversTypes = {
   AuthPayload: ResolverTypeWrapper<Omit<AuthPayload, 'user'> & { user: ResolversTypes['User'] }>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
-  Event: ResolverTypeWrapper<Omit<Event, 'createdBy' | 'registrations'> & { createdBy: ResolversTypes['User'], registrations: Array<ResolversTypes['EventRegistration']> }>;
+  Event: ResolverTypeWrapper<Omit<Event, 'createdBy' | 'images' | 'registrations'> & { createdBy: ResolversTypes['User'], images: Array<ResolversTypes['EventImage']>, registrations: Array<ResolversTypes['EventRegistration']> }>;
+  EventImage: ResolverTypeWrapper<Omit<EventImage, 'event'> & { event: ResolversTypes['Event'] }>;
   EventRegistration: ResolverTypeWrapper<Omit<EventRegistration, 'event' | 'user'> & { event: ResolversTypes['Event'], user: ResolversTypes['User'] }>;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
   Mutation: ResolverTypeWrapper<{}>;
@@ -240,7 +254,8 @@ export type ResolversParentTypes = {
   AuthPayload: Omit<AuthPayload, 'user'> & { user: ResolversParentTypes['User'] };
   Boolean: Scalars['Boolean']['output'];
   DateTime: Scalars['DateTime']['output'];
-  Event: Omit<Event, 'createdBy' | 'registrations'> & { createdBy: ResolversParentTypes['User'], registrations: Array<ResolversParentTypes['EventRegistration']> };
+  Event: Omit<Event, 'createdBy' | 'images' | 'registrations'> & { createdBy: ResolversParentTypes['User'], images: Array<ResolversParentTypes['EventImage']>, registrations: Array<ResolversParentTypes['EventRegistration']> };
+  EventImage: Omit<EventImage, 'event'> & { event: ResolversParentTypes['Event'] };
   EventRegistration: Omit<EventRegistration, 'event' | 'user'> & { event: ResolversParentTypes['Event'], user: ResolversParentTypes['User'] };
   ID: Scalars['ID']['output'];
   Mutation: {};
@@ -266,9 +281,20 @@ export type EventResolvers<ContextType = Context, ParentType extends ResolversPa
   description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   imageUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  imageUrls?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
+  images?: Resolver<Array<ResolversTypes['EventImage']>, ParentType, ContextType>;
   location?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   registrations?: Resolver<Array<ResolversTypes['EventRegistration']>, ParentType, ContextType>;
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type EventImageResolvers<ContextType = Context, ParentType extends ResolversParentTypes['EventImage'] = ResolversParentTypes['EventImage']> = {
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  event?: Resolver<ResolversTypes['Event'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  imageUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
@@ -320,6 +346,7 @@ export type Resolvers<ContextType = Context> = {
   AuthPayload?: AuthPayloadResolvers<ContextType>;
   DateTime?: GraphQLScalarType;
   Event?: EventResolvers<ContextType>;
+  EventImage?: EventImageResolvers<ContextType>;
   EventRegistration?: EventRegistrationResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
