@@ -70,4 +70,27 @@ export function getAvatarUrl(filename: string): string {
 export function getEventImageUrl(filename: string): string {
   const baseUrl = process.env.BASE_URL || 'http://localhost:5000';
   return `${baseUrl}/uploads/events/${filename}`;
+}
+
+export function deleteAvatarFile(avatarUrl: string): boolean {
+  try {
+    // Извлекаем имя файла из URL
+    const filename = avatarUrl.split('/').pop();
+    if (!filename) {
+      return false;
+    }
+    
+    const filePath = path.join(avatarDir, filename);
+    
+    // Проверяем, существует ли файл
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+      return true;
+    }
+    
+    return false;
+  } catch (error) {
+    console.error('Error deleting avatar file:', error);
+    return false;
+  }
 } 

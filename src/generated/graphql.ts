@@ -53,6 +53,7 @@ export type Mutation = {
   __typename?: 'Mutation';
   createEvent: Event;
   deleteEvent: Event;
+  deleteUserAvatar: User;
   registerForEvent: EventRegistration;
   signin: AuthPayload;
   signup: AuthPayload;
@@ -284,6 +285,7 @@ export type EventRegistrationResolvers<ContextType = Context, ParentType extends
 export type MutationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   createEvent?: Resolver<ResolversTypes['Event'], ParentType, ContextType, RequireFields<MutationCreateEventArgs, 'date' | 'description' | 'location' | 'title'>>;
   deleteEvent?: Resolver<ResolversTypes['Event'], ParentType, ContextType, RequireFields<MutationDeleteEventArgs, 'id'>>;
+  deleteUserAvatar?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   registerForEvent?: Resolver<ResolversTypes['EventRegistration'], ParentType, ContextType, RequireFields<MutationRegisterForEventArgs, 'eventId'>>;
   signin?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationSigninArgs, 'email' | 'password'>>;
   signup?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationSignupArgs, 'email' | 'password'>>;

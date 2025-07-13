@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import type { Context } from "./context";
 import type { QueryResolvers, MutationResolvers, Event, ResolversTypes, Maybe } from "./generated/graphql";
+import { deleteAvatarFile } from "./utils/upload";
 
 export const resolvers: {
   Query: QueryResolvers;
@@ -16,29 +17,36 @@ export const resolvers: {
       const { password, ...userWithoutPassword } = context.user;
       return userWithoutPassword;
     },
-    events: async (_parent, _args, { prisma }: Context): Promise<Event[]> => {
+    events: async (_parent, _args, { prisma }: Context): Promise<any[]> => {
       return prisma.event.findMany({
         include: {
           createdBy: true,
+          registrations: true,
         },
       });
     },
-    event: async (_parent, { id }, { prisma }: Context): Promise<Maybe<ResolversTypes['Event']>> => {
+    event: async (_parent, { id }, { prisma }: Context): Promise<Maybe<any>> => {
       return prisma.event.findUnique({
         where: { id },
         include: {
           createdBy: true,
+          registrations: true,
         },
       });
     },
-    myRegistrations: async (_parent, _args, { prisma, user }: Context): Promise<ResolversTypes['EventRegistration'][]> => {
+    myRegistrations: async (_parent, _args, { prisma, user }: Context): Promise<any[]> => {
       if (!user) {
         throw new GraphQLError("Not authenticated");
       }
       return prisma.eventRegistration.findMany({
         where: { userId: user.id },
         include: {
-          event: true,
+          event: {
+            include: {
+              createdBy: true,
+              registrations: true,
+            }
+          },
           user: true
         }
       });
@@ -130,7 +138,7 @@ export const resolvers: {
       _parent,
       { title, description, date, location, imageUrl },
       { prisma, user }: Context
-    ): Promise<ResolversTypes['Event']> => {
+    ): Promise<any> => {
       if (!user) {
         throw new GraphQLError("Not authenticated");
       }
@@ -152,6 +160,7 @@ export const resolvers: {
           },
           include: {
             createdBy: true,
+            registrations: true,
           },
         });
 
@@ -167,47 +176,11 @@ export const resolvers: {
         throw new GraphQLError("Failed to create event: " + (error as Error).message);
       }
     },
-    deleteEvent: async (
-      _parent,
-      { id },
-      { prisma, user }: Context
-    ): Promise<ResolversTypes['Event']> => {
-      if (!user) {
-        throw new GraphQLError("Not authenticated");
-      }
-
-      try {
-        const event = await prisma.event.findUnique({
-          where: { id },
-          include: { createdBy: true },
-        });
-
-        if (!event) {
-          throw new GraphQLError("Event not found");
-        }
-
-        if (event.userId !== user.id && !user.isAdmin) {
-          throw new GraphQLError("You can only delete your own events");
-        }
-
-        const deletedEvent = await prisma.event.delete({
-          where: { id },
-          include: { createdBy: true },
-        });
-
-        return deletedEvent;
-      } catch (error) {
-        if (error instanceof GraphQLError) {
-          throw error;
-        }
-        throw new GraphQLError("Failed to delete event: " + (error as Error).message);
-      }
-    },
     updateEvent: async (
       _parent,
       { id, title, description, date, location, imageUrl },
       { prisma, user }: Context
-    ): Promise<ResolversTypes['Event']> => {
+    ): Promise<any> => {
       if (!user) {
         throw new GraphQLError("Not authenticated");
       }
@@ -215,7 +188,10 @@ export const resolvers: {
       try {
         const event = await prisma.event.findUnique({
           where: { id },
-          include: { createdBy: true },
+          include: {
+            createdBy: true,
+            registrations: true,
+          },
         });
 
         if (!event) {
@@ -242,7 +218,10 @@ export const resolvers: {
         const updatedEvent = await prisma.event.update({
           where: { id },
           data: updateData,
-          include: { createdBy: true },
+          include: {
+            createdBy: true,
+            registrations: true,
+          },
         });
 
         return updatedEvent;
@@ -273,18 +252,102 @@ export const resolvers: {
         throw new GraphQLError("Failed to update avatar: " + (error as Error).message);
       }
     },
-    registerForEvent: async (
+    deleteUserAvatar: async (
       _parent,
-      { eventId },
+      _args,
       { prisma, user }: Context
-    ): Promise<ResolversTypes['EventRegistration']> => {
+    ): Promise<ResolversTypes['User']> => {
+      if (!user) {
+        throw new GraphQLError("Not authenticated");
+      }
+
+      try {
+        // Получаем текущего пользователя с аватаром
+        const currentUser = await prisma.user.findUnique({
+          where: { id: user.id },
+        });
+
+        if (!currentUser) {
+          throw new GraphQLError("User not found");
+        }
+
+        // Если у пользователя есть аватар, удаляем файл с диска
+        if (currentUser.avatar) {
+          deleteAvatarFile(currentUser.avatar);
+        }
+
+        // Обновляем пользователя, устанавливая аватар в null
+        const updatedUser = await prisma.user.update({
+          where: { id: user.id },
+          data: { avatar: null },
+        });
+
+        return updatedUser;
+      } catch (error) {
+        if (error instanceof GraphQLError) {
+          throw error;
+        }
+        throw new GraphQLError("Failed to delete avatar: " + (error as Error).message);
+      }
+    },
+    deleteEvent: async (
+      _parent,
+      { id },
+      { prisma, user }: Context
+    ): Promise<any> => {
       if (!user) {
         throw new GraphQLError("Not authenticated");
       }
 
       try {
         const event = await prisma.event.findUnique({
-          where: { id: eventId }
+          where: { id },
+          include: {
+            createdBy: true,
+            registrations: true,
+          },
+        });
+
+        if (!event) {
+          throw new GraphQLError("Event not found");
+        }
+
+        if (event.userId !== user.id && !user.isAdmin) {
+          throw new GraphQLError("You can only delete your own events");
+        }
+
+        const deletedEvent = await prisma.event.delete({
+          where: { id },
+          include: {
+            createdBy: true,
+            registrations: true,
+          },
+        });
+
+        return deletedEvent;
+      } catch (error) {
+        if (error instanceof GraphQLError) {
+          throw error;
+        }
+        throw new GraphQLError("Failed to delete event: " + (error as Error).message);
+      }
+    },
+    registerForEvent: async (
+      _parent,
+      { eventId },
+      { prisma, user }: Context
+    ): Promise<any> => {
+      if (!user) {
+        throw new GraphQLError("Not authenticated");
+      }
+
+      try {
+        const event = await prisma.event.findUnique({
+          where: { id: eventId },
+          include: {
+            createdBy: true,
+            registrations: true,
+          }
         });
 
         if (!event) {
@@ -312,7 +375,12 @@ export const resolvers: {
           },
           include: {
             user: true,
-            event: true
+            event: {
+              include: {
+                createdBy: true,
+                registrations: true,
+              }
+            }
           }
         });
 
@@ -328,12 +396,20 @@ export const resolvers: {
       _parent,
       { eventId },
       { prisma, user }: Context
-    ): Promise<ResolversTypes['EventRegistration']> => {
+    ): Promise<any> => {
       if (!user) {
         throw new GraphQLError("Not authenticated");
       }
 
       try {
+        const event = await prisma.event.findUnique({
+          where: { id: eventId }
+        });
+
+        if (!event) {
+          throw new GraphQLError("Event not found");
+        }
+
         const registration = await prisma.eventRegistration.findUnique({
           where: {
             userId_eventId: {
@@ -343,7 +419,12 @@ export const resolvers: {
           },
           include: {
             user: true,
-            event: true
+            event: {
+              include: {
+                createdBy: true,
+                registrations: true,
+              }
+            }
           }
         });
 
@@ -351,16 +432,25 @@ export const resolvers: {
           throw new GraphQLError("You are not registered for this event");
         }
 
-        await prisma.eventRegistration.delete({
+        const deletedRegistration = await prisma.eventRegistration.delete({
           where: {
             userId_eventId: {
               userId: user.id,
               eventId: eventId
             }
+          },
+          include: {
+            user: true,
+            event: {
+              include: {
+                createdBy: true,
+                registrations: true,
+              }
+            }
           }
         });
 
-        return registration;
+        return deletedRegistration;
       } catch (error) {
         if (error instanceof GraphQLError) {
           throw error;

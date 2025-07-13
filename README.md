@@ -39,9 +39,53 @@ GraphQL endpoint: `http://localhost:5000/graphql`
 ### Основные операции:
 
 - **Аутентификация**: signup, signin
-- **Пользователи**: получение профиля, обновление аватара
+- **Пользователи**: получение профиля, обновление аватара, удаление аватара
 - **События**: создание, обновление, удаление, просмотр
 - **Регистрации**: регистрация/отмена на события
+
+### Примеры GraphQL запросов:
+
+#### Удаление аватара пользователя:
+```graphql
+mutation DeleteUserAvatar {
+  deleteUserAvatar {
+    id
+    email
+    name
+    avatar
+    createdAt
+    updatedAt
+  }
+}
+```
+
+#### Обновление аватара:
+```graphql
+mutation UpdateAvatar($avatar: String!) {
+  updateAvatar(avatar: $avatar) {
+    id
+    email
+    name
+    avatar
+    createdAt
+    updatedAt
+  }
+}
+```
+
+#### Получение профиля пользователя:
+```graphql
+query GetMe {
+  me {
+    id
+    email
+    name
+    avatar
+    createdAt
+    updatedAt
+  }
+}
+```
 
 ## Структура проекта
 

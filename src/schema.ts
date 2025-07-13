@@ -69,6 +69,7 @@ export const typeDefs = gql`
       imageUrl: String
     ): Event!
     updateAvatar(avatar: String!): User!
+    deleteUserAvatar: User!
     deleteEvent(id: ID!): Event!
     registerForEvent(eventId: ID!): EventRegistration!
     unregisterFromEvent(eventId: ID!): EventRegistration!
