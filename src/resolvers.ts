@@ -2,7 +2,7 @@ import { GraphQLError } from "graphql";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import type { Context } from "./context";
-import type { QueryResolvers, MutationResolvers, Event, ResolversTypes, Maybe } from "./generated/graphql";
+import type { QueryResolvers, MutationResolvers, Event, ResolversTypes, Maybe, UserResolvers } from "./generated/graphql";
 import { deleteAvatarFile } from "./utils/upload";
 
 export const resolvers: {
@@ -11,6 +11,7 @@ export const resolvers: {
   Event: {
     imageUrls: (parent: Event) => string[];
   };
+  User: UserResolvers;
 } = {
   Query: {
     me: (_parent, _args, context: Context): Maybe<ResolversTypes['User']> => {
@@ -534,6 +535,44 @@ export const resolvers: {
     imageUrls: (parent) => {
       if (!parent.images) return [];
       return parent.images.map((img: any) => img.imageUrl);
+    },
+  },
+  User: {
+    registrations: async (parent, _args, { prisma }) => {
+      const regs = await prisma.eventRegistration.findMany({
+        where: { userId: parent.id },
+      });
+
+      // Получаем id всех event'ов
+      const eventIds = regs.map(reg => reg.eventId);
+
+      // Получаем все события одним запросом
+      const events = await prisma.event.findMany({
+        where: { id: { in: eventIds } },
+        include: {
+          createdBy: true,
+          registrations: true,
+          images: true,
+        },
+      });
+      const eventMap = new Map(events.map(e => [e.id, e]));
+
+      const { password, ...userWithoutPassword } = parent;
+
+      // Собираем только те регистрации, для которых найден event (без null)
+      return regs.reduce((acc, reg) => {
+        const event = eventMap.get(reg.eventId);
+        if (!event) return acc;
+        acc.push({
+          ...reg,
+          user: userWithoutPassword,
+          event: {
+            ...event,
+            imageUrls: event.images?.map(img => img.imageUrl) || [],
+          },
+        });
+        return acc;
+      }, [] as any[]); // Типизация: any[] чтобы не было TS ошибки, можно заменить на нужный тип
     },
   },
 };
