@@ -8,10 +8,12 @@ export const typeDefs = gql`
     email: String!
     name: String
     avatar: String
+    idDoc: String
     createdAt: DateTime!
     updatedAt: DateTime!
     events: [Event!]!
     isAdmin: Boolean
+    isSuperAdmin: Boolean
     registrations: [EventRegistration!]!
   }
 
@@ -81,6 +83,8 @@ export const typeDefs = gql`
       imageUrls: [String!]
     ): Event!
     updateAvatar(avatar: String!): User!
+    updateIdDoc(idDoc: String!): User!
+    deleteUserIdDoc: User!
     deleteUserAvatar: User!
     deleteEvent(id: ID!): Event!
     registerForEvent(eventId: ID!): EventRegistration!

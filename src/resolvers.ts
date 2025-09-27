@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import type { Context } from "./context";
 import type { QueryResolvers, MutationResolvers, Event, ResolversTypes, Maybe, UserResolvers } from "./generated/graphql";
-import { deleteAvatarFile } from "./utils/upload";
+import { deleteAvatarFile, deleteIdDocFile } from "./utils/upload";
 
 export const resolvers: {
   Query: QueryResolvers;
@@ -116,6 +116,7 @@ export const resolvers: {
           password: hashedPassword,
           name,
           isAdmin: false,
+          isSuperAdmin: false,
         },
       });
 
@@ -318,6 +319,26 @@ export const resolvers: {
         throw new GraphQLError("Failed to update avatar: " + (error as Error).message);
       }
     },
+    updateIdDoc: async (
+      _parent,
+      { idDoc },
+      { prisma, user }: Context
+    ): Promise<ResolversTypes['User']> => {
+      if (!user) {
+        throw new GraphQLError("Not authenticated");
+      }
+
+      try {
+        const updatedUser = await prisma.user.update({
+          where: { id: user.id },
+          data: { idDoc },
+        });
+
+        return updatedUser;
+      } catch (error) {
+        throw new GraphQLError("Failed to update idDoc: " + (error as Error).message);
+      }
+    },
     deleteUserAvatar: async (
       _parent,
       _args,
@@ -354,6 +375,41 @@ export const resolvers: {
           throw error;
         }
         throw new GraphQLError("Failed to delete avatar: " + (error as Error).message);
+      }
+    },
+    deleteUserIdDoc: async (
+      _parent,
+      _args,
+      { prisma, user }: Context
+    ): Promise<ResolversTypes['User']> => {
+      if (!user) {
+        throw new GraphQLError("Not authenticated");
+      }
+
+      try {
+        const currentUser = await prisma.user.findUnique({
+          where: { id: user.id },
+        });
+
+        if (!currentUser) {
+          throw new GraphQLError("User not found");
+        }
+
+        if (currentUser.idDoc) {
+          deleteIdDocFile(currentUser.idDoc);
+        }
+
+        const updatedUser = await prisma.user.update({
+          where: { id: user.id },
+          data: { idDoc: null },
+        });
+
+        return updatedUser;
+      } catch (error) {
+        if (error instanceof GraphQLError) {
+          throw error;
+        }
+        throw new GraphQLError("Failed to delete idDoc: " + (error as Error).message);
       }
     },
     deleteEvent: async (

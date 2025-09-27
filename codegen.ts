@@ -8,7 +8,7 @@ const config: CodegenConfig = {
       config: {
         contextType: '../context#Context',
         mappers: {
-          User: '@prisma/client#User'
+          User: '@prisma/client#User as PrismaUser'
         }
       }
     }

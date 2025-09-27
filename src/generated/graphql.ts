@@ -1,5 +1,5 @@
 import { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
-import { User } from '@prisma/client';
+import { User as PrismaUser } from '@prisma/client';
 import { Context } from '../context';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -65,12 +65,14 @@ export type Mutation = {
   createEvent: Event;
   deleteEvent: Event;
   deleteUserAvatar: User;
+  deleteUserIdDoc: User;
   registerForEvent: EventRegistration;
   signin: AuthPayload;
   signup: AuthPayload;
   unregisterFromEvent: EventRegistration;
   updateAvatar: User;
   updateEvent: Event;
+  updateIdDoc: User;
 };
 
 
@@ -127,6 +129,11 @@ export type MutationUpdateEventArgs = {
   title?: InputMaybe<Scalars['String']['input']>;
 };
 
+
+export type MutationUpdateIdDocArgs = {
+  idDoc: Scalars['String']['input'];
+};
+
 export type Query = {
   __typename?: 'Query';
   event?: Maybe<Event>;
@@ -159,7 +166,9 @@ export type User = {
   email: Scalars['String']['output'];
   events: Array<Event>;
   id: Scalars['ID']['output'];
+  idDoc?: Maybe<Scalars['String']['output']>;
   isAdmin?: Maybe<Scalars['Boolean']['output']>;
+  isSuperAdmin: Scalars['Boolean']['output'];
   name?: Maybe<Scalars['String']['output']>;
   registrations: Array<EventRegistration>;
   updatedAt: Scalars['DateTime']['output'];
@@ -246,7 +255,7 @@ export type ResolversTypes = {
   Mutation: ResolverTypeWrapper<{}>;
   Query: ResolverTypeWrapper<{}>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
-  User: ResolverTypeWrapper<User>;
+  User: ResolverTypeWrapper<PrismaUser>;
 };
 
 /** Mapping between all available schema types and the resolvers parents */
@@ -261,7 +270,7 @@ export type ResolversParentTypes = {
   Mutation: {};
   Query: {};
   String: Scalars['String']['output'];
-  User: User;
+  User: PrismaUser;
 };
 
 export type AuthPayloadResolvers<ContextType = Context, ParentType extends ResolversParentTypes['AuthPayload'] = ResolversParentTypes['AuthPayload']> = {
@@ -312,12 +321,14 @@ export type MutationResolvers<ContextType = Context, ParentType extends Resolver
   createEvent?: Resolver<ResolversTypes['Event'], ParentType, ContextType, RequireFields<MutationCreateEventArgs, 'date' | 'description' | 'location' | 'title'>>;
   deleteEvent?: Resolver<ResolversTypes['Event'], ParentType, ContextType, RequireFields<MutationDeleteEventArgs, 'id'>>;
   deleteUserAvatar?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
+  deleteUserIdDoc?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   registerForEvent?: Resolver<ResolversTypes['EventRegistration'], ParentType, ContextType, RequireFields<MutationRegisterForEventArgs, 'eventId'>>;
   signin?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationSigninArgs, 'email' | 'password'>>;
   signup?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationSignupArgs, 'email' | 'password'>>;
   unregisterFromEvent?: Resolver<ResolversTypes['EventRegistration'], ParentType, ContextType, RequireFields<MutationUnregisterFromEventArgs, 'eventId'>>;
   updateAvatar?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateAvatarArgs, 'avatar'>>;
   updateEvent?: Resolver<ResolversTypes['Event'], ParentType, ContextType, RequireFields<MutationUpdateEventArgs, 'id'>>;
+  updateIdDoc?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateIdDocArgs, 'idDoc'>>;
 };
 
 export type QueryResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
@@ -335,7 +346,9 @@ export type UserResolvers<ContextType = Context, ParentType extends ResolversPar
   email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   events?: Resolver<Array<ResolversTypes['Event']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  idDoc?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   isAdmin?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  isSuperAdmin?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   registrations?: Resolver<Array<ResolversTypes['EventRegistration']>, ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;

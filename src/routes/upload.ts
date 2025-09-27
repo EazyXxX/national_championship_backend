@@ -1,5 +1,5 @@
 import express from 'express';
-import { uploadAvatar, uploadEventImage, uploadMultipleEventImages, uploadEventImageAny, getAvatarUrl, getEventImageUrl } from '../utils/upload';
+import { uploadAvatar, uploadEventImage, uploadMultipleEventImages, uploadEventImageAny, getAvatarUrl, getEventImageUrl, uploadIdDoc, getIdDocUrl } from '../utils/upload';
 import { PrismaClient } from '@prisma/client';
 
 const router = express.Router();
@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 
 // Загрузка аватарки пользователя
 router.post('/avatar', (req, res) => {
-  uploadAvatar(req, res, function (err) {
+  uploadAvatar(req as any, res as any, function (err: any) {
     if (err) {
       if (err.message === 'Only image files are allowed!') {
         return res.status(400).json({ error: 'Only image files are allowed!' });
@@ -17,17 +17,17 @@ router.post('/avatar', (req, res) => {
       }
       return res.status(500).json({ error: 'Upload failed', details: err.message });
     }
-    if (!req.file) {
+    if (!(req as any).file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
-    const url = getAvatarUrl(req.file.filename);
-    res.json({ success: true, url, filename: req.file.filename });
+    const url = getAvatarUrl((req as any).file.filename);
+    res.json({ success: true, url, filename: (req as any).file.filename });
   });
 });
 
 // Загрузка картинки события
 router.post('/event-image', (req, res) => {
-  uploadEventImage(req, res, function (err) {
+  uploadEventImage(req as any, res as any, function (err: any) {
     if (err) {
       if (err.message === 'Only image files are allowed!') {
         return res.status(400).json({ error: 'Only image files are allowed!' });
@@ -37,17 +37,37 @@ router.post('/event-image', (req, res) => {
       }
       return res.status(500).json({ error: 'Upload failed', details: err.message });
     }
-    if (!req.file) {
+    if (!(req as any).file) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
-    const url = getEventImageUrl(req.file.filename);
-    res.json({ success: true, url, filename: req.file.filename });
+    const url = getEventImageUrl((req as any).file.filename);
+    res.json({ success: true, url, filename: (req as any).file.filename });
+  });
+});
+
+// Загрузка документа, удостоверяющего личность (паспорт/свидетельство о рождении)
+router.post('/id-doc', (req, res) => {
+  uploadIdDoc(req as any, res as any, function (err: any) {
+    if (err) {
+      if ((err as any).message === 'Only image files are allowed!') {
+        return res.status(400).json({ error: 'Only image files are allowed!' });
+      }
+      if ((err as any).code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ error: 'File too large. Max 5MB.' });
+      }
+      return res.status(500).json({ error: 'Upload failed', details: (err as Error).message });
+    }
+    if (!(req as any).file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+    const url = getIdDocUrl(((req as any).file as any).filename);
+    res.json({ success: true, url, filename: ((req as any).file as any).filename });
   });
 });
 
 // Загрузка множественных изображений событий (для совместимости с фронтендом)
 router.post('/images/event', (req, res) => {
-  uploadEventImageAny(req, res, function (err) {
+  uploadEventImageAny(req as any, res as any, function (err: any) {
     if (err) {
       if (err.message === 'Only image files are allowed!') {
         return res.status(400).json({ error: 'Only image files are allowed!' });
@@ -58,17 +78,17 @@ router.post('/images/event', (req, res) => {
       return res.status(500).json({ error: 'Upload failed', details: err.message });
     }
     
-    if (!req.files || (req.files as any[]).length === 0) {
+    if (!(req as any).files || ((req as any).files as any[]).length === 0) {
       return res.status(400).json({ error: 'No file uploaded' });
     }
-    const urls = (req.files as any[]).map((file: any) => getEventImageUrl(file.filename));
+    const urls = ((req as any).files as any[]).map((file: any) => getEventImageUrl(file.filename));
     res.json({ urls });
   });
 });
 
 // Загрузка множественных изображений событий за один запрос
 router.post('/images/events', (req, res) => {
-  uploadMultipleEventImages(req, res, function (err) {
+  uploadMultipleEventImages(req as any, res as any, function (err: any) {
     if (err) {
       if (err.message === 'Only image files are allowed!') {
         return res.status(400).json({ error: 'Only image files are allowed!' });
@@ -78,10 +98,10 @@ router.post('/images/events', (req, res) => {
       }
       return res.status(500).json({ error: 'Upload failed', details: err.message });
     }
-    if (!req.files || (req.files as any[]).length === 0) {
+    if (!(req as any).files || ((req as any).files as any[]).length === 0) {
       return res.status(400).json({ error: 'No files uploaded' });
     }
-    const urls = (req.files as any[]).map((file: any) => getEventImageUrl(file.filename));
+    const urls = ((req as any).files as any[]).map((file: any) => getEventImageUrl(file.filename));
     res.json({ urls });
   });
 });
