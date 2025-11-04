@@ -14,27 +14,28 @@ model User {
   name          String?
   avatar        String?
   idDoc         String?
-  isSuperAdmin  Boolean
+  isSuperAdmin  Boolean             @default(false)
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
   events        Event[]
-  isAdmin       Boolean
+  isAdmin       Boolean             @default(false)
   registrations EventRegistration[]
 }
 
 model Event {
-  id            String              @id @default(uuid())
-  title         String
-  description   String
-  date          DateTime
-  location      String
-  imageUrl      String?
-  createdAt     DateTime            @default(now())
-  updatedAt     DateTime            @updatedAt
-  createdBy     User                @relation(fields: [userId], references: [id])
-  userId        String
-  registrations EventRegistration[]
-  images        EventImage[]
+  id                       String                    @id @default(uuid())
+  title                    String
+  description              String
+  date                     DateTime
+  location                 String
+  imageUrl                 String?
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+  createdBy                User                      @relation(fields: [userId], references: [id])
+  userId                   String
+  registrations            EventRegistration[]
+  competitionRegistrations CompetitionRegistration[]
+  images                   EventImage[]
 }
 
 model EventImage {
@@ -58,6 +59,45 @@ model EventRegistration {
   @@unique([userId, eventId])
 }
 
+model Participant {
+  id               String                    @id @default(uuid())
+  firstName        String
+  lastName         String
+  dateOfBirth      DateTime
+  gender           Gender
+  weight           Float // вес в кг
+  phone            String?
+  email            String?
+  emergencyContact String?
+  medicalInfo      String?
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+  registrations    CompetitionRegistration[]
+}
+
+model CompetitionRegistration {
+  id               String             @id @default(uuid())
+  participant      Participant        @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  participantId    String
+  event            Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId          String
+  weightCategory   WeightCategory     @relation(fields: [weightCategoryId], references: [id])
+  weightCategoryId String
+  registrationDate DateTime           @default(now())
+  status           RegistrationStatus @default(PENDING)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@unique([participantId, eventId])
+}
+
+enum RegistrationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
 model Book {
   id          String   @id @default(uuid())
   title       String
@@ -73,4 +113,46 @@ model Book {
   coverUrl    String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model AgeGroup {
+  id               String           @id @default(uuid())
+  name             String // "6-7 years", "8-9 years", etc.
+  minAge           Int // минимальный возраст
+  maxAge           Int // максимальный возраст
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  weightCategories WeightCategory[]
+}
+
+model Discipline {
+  id               String           @id @default(uuid())
+  name             String // "traditional", "classical"
+  displayName      String // "Traditional Pankration", "Classical Pankration"
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  weightCategories WeightCategory[]
+}
+
+model WeightCategory {
+  id                       String                    @id @default(uuid())
+  externalId               String                    @unique // ID из JSON (например, "cat_age_6_7_traditional_m_20")
+  weight                   Int // вес в кг
+  isOpen                   Boolean // открытая категория (например, "+35")
+  label                    String // отображаемое название ("20", "+35")
+  gender                   Gender // пол участника
+  ageGroup                 AgeGroup                  @relation(fields: [ageGroupId], references: [id], onDelete: Cascade)
+  ageGroupId               String
+  discipline               Discipline                @relation(fields: [disciplineId], references: [id], onDelete: Cascade)
+  disciplineId             String
+  competitionRegistrations CompetitionRegistration[]
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+
+  @@unique([ageGroupId, disciplineId, gender, weight, isOpen])
+}
+
+enum Gender {
+  MALE
+  FEMALE
 }

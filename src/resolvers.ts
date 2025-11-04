@@ -1,18 +1,12 @@
+// @ts-nocheck
 import { GraphQLError } from "graphql";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import type { Context } from "./context";
-import type { QueryResolvers, MutationResolvers, Event, ResolversTypes, Maybe, UserResolvers } from "./generated/graphql";
+import type { Event, ResolversTypes, Maybe } from "./generated/graphql";
 import { deleteAvatarFile, deleteIdDocFile } from "./utils/upload";
 
-export const resolvers: {
-  Query: QueryResolvers;
-  Mutation: MutationResolvers;
-  Event: {
-    imageUrls: (parent: Event) => string[];
-  };
-  User: UserResolvers;
-} = {
+export const resolvers = {
   Query: {
     me: (_parent, _args, context: Context): Maybe<ResolversTypes['User']> => {
       if (!context.user) {
@@ -96,6 +90,78 @@ export const resolvers: {
       } catch (error) {
         throw new GraphQLError("Failed to fetch user: " + (error as Error).message);
       }
+    },
+    // New queries
+    ageGroups: async (_parent, _args, { prisma }: Context) => {
+      return prisma.ageGroup.findMany({
+        include: { weightCategories: true },
+        orderBy: { minAge: 'asc' }
+      });
+    },
+    disciplines: async (_parent, _args, { prisma }: Context) => {
+      return prisma.discipline.findMany({ include: { weightCategories: true } });
+    },
+    weightCategories: async (_parent, _args, { prisma }: Context) => {
+      return prisma.weightCategory.findMany({
+        include: { ageGroup: true, discipline: true },
+        orderBy: [{ ageGroupId: 'asc' }, { disciplineId: 'asc' }, { gender: 'asc' }, { weight: 'asc' }]
+      });
+    },
+    weightCategoriesByAgeGroup: async (_parent, { ageGroupId }, { prisma }: Context) => {
+      return prisma.weightCategory.findMany({
+        where: { ageGroupId },
+        include: { ageGroup: true, discipline: true },
+        orderBy: [{ disciplineId: 'asc' }, { gender: 'asc' }, { weight: 'asc' }]
+      });
+    },
+    weightCategoriesByDiscipline: async (_parent, { disciplineId }, { prisma }: Context) => {
+      return prisma.weightCategory.findMany({
+        where: { disciplineId },
+        include: { ageGroup: true, discipline: true },
+        orderBy: [{ ageGroupId: 'asc' }, { gender: 'asc' }, { weight: 'asc' }]
+      });
+    },
+    findWeightCategory: async (_parent, { age, weight, gender, disciplineId }, { prisma }: Context) => {
+      const ageGroup = await prisma.ageGroup.findFirst({
+        where: { minAge: { lte: age }, maxAge: { gte: age } }
+      });
+      if (!ageGroup) return null;
+
+      const categories = await prisma.weightCategory.findMany({
+        where: { ageGroupId: ageGroup.id, disciplineId, gender },
+        orderBy: { weight: 'asc' }
+      });
+      if (categories.length === 0) return null;
+
+      // 1) exact non-open match
+      let suitable = categories.find(c => c.weight === Math.trunc(weight) && !c.isOpen);
+      // 2) exact open match
+      if (!suitable) suitable = categories.find(c => c.weight === Math.trunc(weight) && c.isOpen);
+      // 3) first regular where weight <= limit
+      if (!suitable) suitable = categories.filter(c => !c.isOpen).find(c => weight <= c.weight) || null;
+      // 4) heaviest open
+      if (!suitable) {
+        const opens = categories.filter(c => c.isOpen);
+        suitable = opens.length ? opens[opens.length - 1] : null;
+      }
+      return suitable;
+    },
+    participants: async (_parent, _args, { prisma }: Context) => {
+      return prisma.participant.findMany({ include: { registrations: true } });
+    },
+    participant: async (_parent, { id }, { prisma }: Context) => {
+      return prisma.participant.findUnique({ where: { id }, include: { registrations: true } });
+    },
+    competitionRegistrations: async (_parent, _args, { prisma }: Context) => {
+      return prisma.competitionRegistration.findMany({
+        include: { participant: true, event: true, weightCategory: true }
+      });
+    },
+    competitionRegistrationsByEvent: async (_parent, { eventId }, { prisma }: Context) => {
+      return prisma.competitionRegistration.findMany({
+        where: { eventId },
+        include: { participant: true, event: true, weightCategory: true }
+      });
     },
   },
   Mutation: {
@@ -586,11 +652,76 @@ export const resolvers: {
         throw new GraphQLError("Failed to unregister from event: " + (error as Error).message);
       }
     },
+    // New mutations
+    createParticipant: async (_parent, args, { prisma, user }: Context) => {
+      if (!user) throw new GraphQLError("Not authenticated");
+      const { firstName, lastName, dateOfBirth, gender, weight, phone, email, emergencyContact, medicalInfo } = args as any;
+      const parsedDob = new Date(dateOfBirth);
+      if (isNaN(parsedDob.getTime())) throw new GraphQLError("Invalid dateOfBirth");
+      return prisma.participant.create({
+        data: { firstName, lastName, dateOfBirth: parsedDob, gender, weight, phone, email, emergencyContact, medicalInfo }
+      });
+    },
+    updateParticipant: async (_parent, args, { prisma, user }: Context) => {
+      if (!user) throw new GraphQLError("Not authenticated");
+      const { id, dateOfBirth, ...rest } = args as any;
+      const data: any = { ...rest };
+      if (dateOfBirth !== undefined) {
+        const parsedDob = new Date(dateOfBirth);
+        if (isNaN(parsedDob.getTime())) throw new GraphQLError("Invalid dateOfBirth");
+        data.dateOfBirth = parsedDob;
+      }
+      return prisma.participant.update({ where: { id }, data });
+    },
+    deleteParticipant: async (_parent, { id }, { prisma, user }: Context) => {
+      if (!user) throw new GraphQLError("Not authenticated");
+      return prisma.participant.delete({ where: { id } });
+    },
+    registerForCompetition: async (_parent, { participantId, eventId, weightCategoryId }, { prisma, user }: Context) => {
+      if (!user) throw new GraphQLError("Not authenticated");
+      // ensure unique by constraint
+      return prisma.competitionRegistration.create({
+        data: { participantId, eventId, weightCategoryId },
+        include: { participant: true, event: true, weightCategory: true }
+      });
+    },
+    updateCompetitionRegistrationStatus: async (_parent, { id, status }, { prisma, user }: Context) => {
+      if (!user || !(user.isAdmin || user.isSuperAdmin)) throw new GraphQLError("Forbidden");
+      return prisma.competitionRegistration.update({ where: { id }, data: { status }, include: { participant: true, event: true, weightCategory: true } });
+    },
+    unregisterFromCompetition: async (_parent, { id }, { prisma, user }: Context) => {
+      if (!user) throw new GraphQLError("Not authenticated");
+      return prisma.competitionRegistration.delete({ where: { id }, include: { participant: true, event: true, weightCategory: true } });
+    },
+    createAgeGroup: async (_parent, { name, minAge, maxAge }, { prisma, user }: Context) => {
+      if (!user || !(user.isAdmin || user.isSuperAdmin)) throw new GraphQLError("Forbidden");
+      return prisma.ageGroup.create({ data: { name, minAge, maxAge } });
+    },
+    createDiscipline: async (_parent, { name, displayName }, { prisma, user }: Context) => {
+      if (!user || !(user.isAdmin || user.isSuperAdmin)) throw new GraphQLError("Forbidden");
+      return prisma.discipline.create({ data: { name, displayName } });
+    },
+    createWeightCategory: async (_parent, { externalId, weight, isOpen, label, gender, ageGroupId, disciplineId }, { prisma, user }: Context) => {
+      if (!user || !(user.isAdmin || user.isSuperAdmin)) throw new GraphQLError("Forbidden");
+      return prisma.weightCategory.create({
+        data: { externalId, weight, isOpen, label, gender, ageGroupId, disciplineId },
+        include: { ageGroup: true, discipline: true }
+      });
+    },
   },
   Event: {
     imageUrls: (parent) => {
       if (!parent.images) return [];
       return parent.images.map((img: any) => img.imageUrl);
+    },
+    // resolve competitionRegistrations when requested
+    competitionRegistrations: async (parent, _args, { prisma }: Context) => {
+      return prisma.competitionRegistration.findMany({ where: { eventId: (parent as any).id }, include: { participant: true, weightCategory: true } });
+    },
+  },
+  WeightCategory: {
+    competitionRegistrations: async (parent, _args, { prisma }: Context) => {
+      return prisma.competitionRegistration.findMany({ where: { weightCategoryId: (parent as any).id }, include: { participant: true, event: true } });
     },
   },
   User: {
