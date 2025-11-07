@@ -9,11 +9,28 @@ import { resolvers } from "./resolvers";
 import { createLogger } from "./utils/logger";
 import { context } from "./context";
 import uploadRoutes from "./routes/upload";
+import { seedWeightCategories } from "./utils/seedWeightCategories";
+import { prisma } from "./db";
 
 const logger = createLogger();
 const app = express();
 
 async function startServer() {
+  // Проверяем и инициализируем дисциплины и весовые категории, если их нет
+  try {
+    const disciplinesCount = await prisma.discipline.count();
+    if (disciplinesCount === 0) {
+      logger.info("Дисциплины не найдены в БД. Запускаем автоматическую инициализацию...");
+      await seedWeightCategories();
+      logger.info("✅ Дисциплины и весовые категории успешно инициализированы");
+    } else {
+      logger.info(`✅ Найдено ${disciplinesCount} дисциплин в БД`);
+    }
+  } catch (error) {
+    logger.error("Ошибка при проверке/инициализации дисциплин:", error);
+    // Не останавливаем сервер, если seed не удался - возможно данные уже есть
+  }
+
   const server = new ApolloServer({
     typeDefs,
     resolvers,
