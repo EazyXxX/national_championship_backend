@@ -76,6 +76,31 @@ export const resolvers = {
         throw new GraphQLError("Failed to fetch event participants: " + (error as Error).message);
       }
     },
+    eventRegistrationsByEvent: async (_parent, { eventId }, { prisma }: Context): Promise<any[]> => {
+      try {
+        const event = await prisma.event.findUnique({
+          where: { id: eventId }
+        });
+
+        if (!event) {
+          throw new GraphQLError("Event not found");
+        }
+
+        return prisma.eventRegistration.findMany({
+          where: { eventId },
+          include: {
+            user: true,
+            event: true
+          },
+          orderBy: { createdAt: 'desc' }
+        });
+      } catch (error) {
+        if (error instanceof GraphQLError) {
+          throw error;
+        }
+        throw new GraphQLError("Failed to fetch event registrations: " + (error as Error).message);
+      }
+    },
     user: async (_parent, { id }, { prisma }: Context): Promise<Maybe<ResolversTypes['User']>> => {
       try {
         const user = await prisma.user.findUnique({
@@ -554,6 +579,38 @@ export const resolvers = {
         throw new GraphQLError("Failed to delete idDoc: " + (error as Error).message);
       }
     },
+    updateUserProfile: async (
+      _parent,
+      { organization, gender, dateOfBirth },
+      { prisma, user }: Context
+    ): Promise<ResolversTypes['User']> => {
+      if (!user) {
+        throw new GraphQLError("Not authenticated");
+      }
+
+      try {
+        const data: any = {};
+        if (organization !== undefined) data.organization = organization;
+        if (gender !== undefined) data.gender = gender;
+        if (dateOfBirth !== undefined) {
+          const parsedDob = new Date(dateOfBirth);
+          if (isNaN(parsedDob.getTime())) throw new GraphQLError("Invalid dateOfBirth");
+          data.dateOfBirth = parsedDob;
+        }
+
+        const updatedUser = await prisma.user.update({
+          where: { id: user.id },
+          data,
+        });
+
+        return updatedUser;
+      } catch (error) {
+        if (error instanceof GraphQLError) {
+          throw error;
+        }
+        throw new GraphQLError("Failed to update user profile: " + (error as Error).message);
+      }
+    },
     deleteEvent: async (
       _parent,
       { id },
@@ -728,14 +785,40 @@ export const resolvers = {
         throw new GraphQLError("Failed to unregister from event: " + (error as Error).message);
       }
     },
+    deleteEventRegistration: async (
+      _parent,
+      { id },
+      { prisma, user }: Context
+    ): Promise<any> => {
+      if (!user || !(user.isAdmin || user.isSuperAdmin)) {
+        throw new GraphQLError("Forbidden");
+      }
+
+      try {
+        const deletedRegistration = await prisma.eventRegistration.delete({
+          where: { id },
+          include: {
+            user: true,
+            event: true,
+          }
+        });
+
+        return deletedRegistration;
+      } catch (error) {
+        if (error instanceof GraphQLError) {
+          throw error;
+        }
+        throw new GraphQLError("Failed to delete event registration: " + (error as Error).message);
+      }
+    },
     // New mutations
     createParticipant: async (_parent, args, { prisma, user }: Context) => {
       if (!user) throw new GraphQLError("Not authenticated");
-      const { firstName, lastName, dateOfBirth, gender, weight, organization, phone, email, emergencyContact, medicalInfo } = args as any;
+      const { firstName, lastName, middleName, dateOfBirth, gender, weight, organization, phone, email, emergencyContact, medicalInfo } = args as any;
       const parsedDob = new Date(dateOfBirth);
       if (isNaN(parsedDob.getTime())) throw new GraphQLError("Invalid dateOfBirth");
       return prisma.participant.create({
-        data: { firstName, lastName, dateOfBirth: parsedDob, gender, weight, organization, phone, email, emergencyContact, medicalInfo }
+        data: { firstName, lastName, middleName, dateOfBirth: parsedDob, gender, weight, organization, phone, email, emergencyContact, medicalInfo }
       });
     },
     updateParticipant: async (_parent, args, { prisma, user }: Context) => {

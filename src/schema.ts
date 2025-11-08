@@ -9,6 +9,9 @@ export const typeDefs = gql`
     name: String
     avatar: String
     idDoc: String
+    organization: String
+    gender: Gender
+    dateOfBirth: DateTime
     createdAt: DateTime!
     updatedAt: DateTime!
     events: [Event!]!
@@ -52,6 +55,7 @@ export const typeDefs = gql`
     id: ID!
     firstName: String!
     lastName: String!
+    middleName: String
     dateOfBirth: DateTime!
     gender: Gender!
     weight: Float!
@@ -132,6 +136,7 @@ export const typeDefs = gql`
     event(id: ID!): Event
     myRegistrations: [EventRegistration!]!
     eventParticipants(eventId: ID!): [User!]!
+    eventRegistrationsByEvent(eventId: ID!): [EventRegistration!]!
     user(id: ID!): User
     
     # Weight categories queries
@@ -173,14 +178,17 @@ export const typeDefs = gql`
     updateIdDoc(idDoc: String!): User!
     deleteUserIdDoc: User!
     deleteUserAvatar: User!
+    updateUserProfile(organization: String, gender: Gender, dateOfBirth: DateTime): User!
     deleteEvent(id: ID!): Event!
     registerForEvent(eventId: ID!): EventRegistration!
     unregisterFromEvent(eventId: ID!): EventRegistration!
+    deleteEventRegistration(id: ID!): EventRegistration!
     
     # Participant mutations
     createParticipant(
       firstName: String!
       lastName: String!
+      middleName: String
       dateOfBirth: DateTime!
       gender: Gender!
       weight: Float!
@@ -194,6 +202,7 @@ export const typeDefs = gql`
       id: ID!
       firstName: String
       lastName: String
+      middleName: String
       dateOfBirth: DateTime
       gender: Gender
       weight: Float
