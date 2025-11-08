@@ -55,6 +55,7 @@ export const typeDefs = gql`
     dateOfBirth: DateTime!
     gender: Gender!
     weight: Float!
+    organization: String
     phone: String
     email: String
     emergencyContact: String
@@ -139,7 +140,7 @@ export const typeDefs = gql`
     weightCategories: [WeightCategory!]!
     weightCategoriesByAgeGroup(ageGroupId: ID!): [WeightCategory!]!
     weightCategoriesByDiscipline(disciplineId: ID!): [WeightCategory!]!
-    findWeightCategory(age: Int!, weight: Float!, gender: Gender!, disciplineId: ID!): WeightCategory
+    findWeightCategory(age: Int!, weight: Float!, gender: Gender!, disciplineName: String!): WeightCategory
     
     # Participants queries
     participants: [Participant!]!
@@ -183,6 +184,7 @@ export const typeDefs = gql`
       dateOfBirth: DateTime!
       gender: Gender!
       weight: Float!
+      organization: String
       phone: String
       email: String
       emergencyContact: String
@@ -195,6 +197,7 @@ export const typeDefs = gql`
       dateOfBirth: DateTime
       gender: Gender
       weight: Float
+      organization: String
       phone: String
       email: String
       emergencyContact: String
@@ -211,6 +214,11 @@ export const typeDefs = gql`
     updateCompetitionRegistrationStatus(
       id: ID!
       status: RegistrationStatus!
+    ): CompetitionRegistration!
+    updateCompetitionRegistration(
+      id: ID!
+      weightCategoryId: ID
+      status: RegistrationStatus
     ): CompetitionRegistration!
     unregisterFromCompetition(id: ID!): CompetitionRegistration!
     

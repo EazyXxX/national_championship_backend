@@ -1,0 +1,407 @@
+{
+  "age_groups": [
+    {
+      "id": "age_6_7",
+      "name": "6-7 years",
+      "min_age": 6,
+      "max_age": 7,
+      "disciplines": {
+        "traditional": {
+          "male": [
+            { "id": "cat_age_6_7_traditional_m_20", "weight": 20, "is_open": false, "label": "20" },
+            { "id": "cat_age_6_7_traditional_m_23", "weight": 23, "is_open": false, "label": "23" },
+            { "id": "cat_age_6_7_traditional_m_26", "weight": 26, "is_open": false, "label": "26" },
+            { "id": "cat_age_6_7_traditional_m_29", "weight": 29, "is_open": false, "label": "29" },
+            { "id": "cat_age_6_7_traditional_m_32", "weight": 32, "is_open": false, "label": "32" },
+            { "id": "cat_age_6_7_traditional_m_35", "weight": 35, "is_open": false, "label": "35" },
+            { "id": "cat_age_6_7_traditional_m_plus35", "weight": 35, "is_open": true, "label": "+35" }
+          ],
+          "female": [
+            { "id": "cat_age_6_7_traditional_f_20", "weight": 20, "is_open": false, "label": "20" },
+            { "id": "cat_age_6_7_traditional_f_23", "weight": 23, "is_open": false, "label": "23" },
+            { "id": "cat_age_6_7_traditional_f_26", "weight": 26, "is_open": false, "label": "26" },
+            { "id": "cat_age_6_7_traditional_f_29", "weight": 29, "is_open": false, "label": "29" },
+            { "id": "cat_age_6_7_traditional_f_32", "weight": 32, "is_open": false, "label": "32" },
+            { "id": "cat_age_6_7_traditional_f_plus32", "weight": 32, "is_open": true, "label": "+32" }
+          ]
+        },
+        "classical": {
+          "male": [
+            { "id": "cat_age_6_7_classical_m_21", "weight": 21, "is_open": false, "label": "21" },
+            { "id": "cat_age_6_7_classical_m_24", "weight": 24, "is_open": false, "label": "24" },
+            { "id": "cat_age_6_7_classical_m_27", "weight": 27, "is_open": false, "label": "27" },
+            { "id": "cat_age_6_7_classical_m_30", "weight": 30, "is_open": false, "label": "30" },
+            { "id": "cat_age_6_7_classical_m_33", "weight": 33, "is_open": false, "label": "33" },
+            { "id": "cat_age_6_7_classical_m_plus33", "weight": 33, "is_open": true, "label": "+33" }
+          ],
+          "female": [
+            { "id": "cat_age_6_7_classical_f_21", "weight": 21, "is_open": false, "label": "21" },
+            { "id": "cat_age_6_7_classical_f_24", "weight": 24, "is_open": false, "label": "24" },
+            { "id": "cat_age_6_7_classical_f_27", "weight": 27, "is_open": false, "label": "27" },
+            { "id": "cat_age_6_7_classical_f_30", "weight": 30, "is_open": false, "label": "30" },
+            { "id": "cat_age_6_7_classical_f_plus30", "weight": 30, "is_open": true, "label": "+30" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "age_8_9",
+      "name": "8-9 years",
+      "min_age": 8,
+      "max_age": 9,
+      "disciplines": {
+        "traditional": {
+          "male": [
+            { "id": "cat_age_8_9_traditional_m_23", "weight": 23, "is_open": false, "label": "23" },
+            { "id": "cat_age_8_9_traditional_m_26", "weight": 26, "is_open": false, "label": "26" },
+            { "id": "cat_age_8_9_traditional_m_29", "weight": 29, "is_open": false, "label": "29" },
+            { "id": "cat_age_8_9_traditional_m_32", "weight": 32, "is_open": false, "label": "32" },
+            { "id": "cat_age_8_9_traditional_m_35", "weight": 35, "is_open": false, "label": "35" },
+            { "id": "cat_age_8_9_traditional_m_38", "weight": 38, "is_open": false, "label": "38" },
+            { "id": "cat_age_8_9_traditional_m_42", "weight": 42, "is_open": false, "label": "42" },
+            { "id": "cat_age_8_9_traditional_m_46", "weight": 46, "is_open": false, "label": "46" },
+            { "id": "cat_age_8_9_traditional_m_plus46", "weight": 46, "is_open": true, "label": "+46" }
+          ],
+          "female": [
+            { "id": "cat_age_8_9_traditional_f_23", "weight": 23, "is_open": false, "label": "23" },
+            { "id": "cat_age_8_9_traditional_f_26", "weight": 26, "is_open": false, "label": "26" },
+            { "id": "cat_age_8_9_traditional_f_29", "weight": 29, "is_open": false, "label": "29" },
+            { "id": "cat_age_8_9_traditional_f_32", "weight": 32, "is_open": false, "label": "32" },
+            { "id": "cat_age_8_9_traditional_f_35", "weight": 35, "is_open": false, "label": "35" },
+            { "id": "cat_age_8_9_traditional_f_38", "weight": 38, "is_open": false, "label": "38" },
+            { "id": "cat_age_8_9_traditional_f_plus38", "weight": 38, "is_open": true, "label": "+38" }
+          ]
+        },
+        "classical": {
+          "male": [
+            { "id": "cat_age_8_9_classical_m_24", "weight": 24, "is_open": false, "label": "24" },
+            { "id": "cat_age_8_9_classical_m_27", "weight": 27, "is_open": false, "label": "27" },
+            { "id": "cat_age_8_9_classical_m_30", "weight": 30, "is_open": false, "label": "30" },
+            { "id": "cat_age_8_9_classical_m_33", "weight": 33, "is_open": false, "label": "33" },
+            { "id": "cat_age_8_9_classical_m_36", "weight": 36, "is_open": false, "label": "36" },
+            { "id": "cat_age_8_9_classical_m_39", "weight": 39, "is_open": false, "label": "39" },
+            { "id": "cat_age_8_9_classical_m_42", "weight": 42, "is_open": false, "label": "42" },
+            { "id": "cat_age_8_9_classical_m_plus42", "weight": 42, "is_open": true, "label": "+42" }
+          ],
+          "female": [
+            { "id": "cat_age_8_9_classical_f_24", "weight": 24, "is_open": false, "label": "24" },
+            { "id": "cat_age_8_9_classical_f_27", "weight": 27, "is_open": false, "label": "27" },
+            { "id": "cat_age_8_9_classical_f_30", "weight": 30, "is_open": false, "label": "30" },
+            { "id": "cat_age_8_9_classical_f_33", "weight": 33, "is_open": false, "label": "33" },
+            { "id": "cat_age_8_9_classical_f_36", "weight": 36, "is_open": false, "label": "36" },
+            { "id": "cat_age_8_9_classical_f_plus36", "weight": 36, "is_open": true, "label": "+36" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "age_10_11",
+      "name": "10-11 years",
+      "min_age": 10,
+      "max_age": 11,
+      "disciplines": {
+        "traditional": {
+          "male": [
+            { "id": "cat_age_10_11_traditional_m_29", "weight": 29, "is_open": false, "label": "29" },
+            { "id": "cat_age_10_11_traditional_m_32", "weight": 32, "is_open": false, "label": "32" },
+            { "id": "cat_age_10_11_traditional_m_35", "weight": 35, "is_open": false, "label": "35" },
+            { "id": "cat_age_10_11_traditional_m_38", "weight": 38, "is_open": false, "label": "38" },
+            { "id": "cat_age_10_11_traditional_m_42", "weight": 42, "is_open": false, "label": "42" },
+            { "id": "cat_age_10_11_traditional_m_46", "weight": 46, "is_open": false, "label": "46" },
+            { "id": "cat_age_10_11_traditional_m_50", "weight": 50, "is_open": false, "label": "50" },
+            { "id": "cat_age_10_11_traditional_m_55", "weight": 55, "is_open": false, "label": "55" },
+            { "id": "cat_age_10_11_traditional_m_plus55", "weight": 55, "is_open": true, "label": "+55" }
+          ],
+          "female": [
+            { "id": "cat_age_10_11_traditional_f_29", "weight": 29, "is_open": false, "label": "29" },
+            { "id": "cat_age_10_11_traditional_f_32", "weight": 32, "is_open": false, "label": "32" },
+            { "id": "cat_age_10_11_traditional_f_35", "weight": 35, "is_open": false, "label": "35" },
+            { "id": "cat_age_10_11_traditional_f_38", "weight": 38, "is_open": false, "label": "38" },
+            { "id": "cat_age_10_11_traditional_f_42", "weight": 42, "is_open": false, "label": "42" },
+            { "id": "cat_age_10_11_traditional_f_46", "weight": 46, "is_open": false, "label": "46" },
+            { "id": "cat_age_10_11_traditional_f_50", "weight": 50, "is_open": false, "label": "50" },
+            { "id": "cat_age_10_11_traditional_f_plus50", "weight": 50, "is_open": true, "label": "+50" }
+          ]
+        },
+        "classical": {
+          "male": [
+            { "id": "cat_age_10_11_classical_m_27", "weight": 27, "is_open": false, "label": "27" },
+            { "id": "cat_age_10_11_classical_m_30", "weight": 30, "is_open": false, "label": "30" },
+            { "id": "cat_age_10_11_classical_m_33", "weight": 33, "is_open": false, "label": "33" },
+            { "id": "cat_age_10_11_classical_m_36", "weight": 36, "is_open": false, "label": "36" },
+            { "id": "cat_age_10_11_classical_m_40", "weight": 40, "is_open": false, "label": "40" },
+            { "id": "cat_age_10_11_classical_m_44", "weight": 44, "is_open": false, "label": "44" },
+            { "id": "cat_age_10_11_classical_m_48", "weight": 48, "is_open": false, "label": "48" },
+            { "id": "cat_age_10_11_classical_m_plus48", "weight": 48, "is_open": true, "label": "+48" }
+          ],
+          "female": [
+            { "id": "cat_age_10_11_classical_f_27", "weight": 27, "is_open": false, "label": "27" },
+            { "id": "cat_age_10_11_classical_f_30", "weight": 30, "is_open": false, "label": "30" },
+            { "id": "cat_age_10_11_classical_f_33", "weight": 33, "is_open": false, "label": "33" },
+            { "id": "cat_age_10_11_classical_f_36", "weight": 36, "is_open": false, "label": "36" },
+            { "id": "cat_age_10_11_classical_f_40", "weight": 40, "is_open": false, "label": "40" },
+            { "id": "cat_age_10_11_classical_f_plus40", "weight": 40, "is_open": true, "label": "+40" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "age_12_13",
+      "name": "12-13 years",
+      "min_age": 12,
+      "max_age": 13,
+      "disciplines": {
+        "traditional": {
+          "male": [
+            { "id": "cat_age_12_13_traditional_m_32", "weight": 32, "is_open": false, "label": "32" },
+            { "id": "cat_age_12_13_traditional_m_35", "weight": 35, "is_open": false, "label": "35" },
+            { "id": "cat_age_12_13_traditional_m_38", "weight": 38, "is_open": false, "label": "38" },
+            { "id": "cat_age_12_13_traditional_m_42", "weight": 42, "is_open": false, "label": "42" },
+            { "id": "cat_age_12_13_traditional_m_46", "weight": 46, "is_open": false, "label": "46" },
+            { "id": "cat_age_12_13_traditional_m_50", "weight": 50, "is_open": false, "label": "50" },
+            { "id": "cat_age_12_13_traditional_m_55", "weight": 55, "is_open": false, "label": "55" },
+            { "id": "cat_age_12_13_traditional_m_60", "weight": 60, "is_open": false, "label": "60" },
+            { "id": "cat_age_12_13_traditional_m_66", "weight": 66, "is_open": false, "label": "66" },
+            { "id": "cat_age_12_13_traditional_m_plus66", "weight": 66, "is_open": true, "label": "+66" }
+          ],
+          "female": [
+            { "id": "cat_age_12_13_traditional_f_32", "weight": 32, "is_open": false, "label": "32" },
+            { "id": "cat_age_12_13_traditional_f_35", "weight": 35, "is_open": false, "label": "35" },
+            { "id": "cat_age_12_13_traditional_f_38", "weight": 38, "is_open": false, "label": "38" },
+            { "id": "cat_age_12_13_traditional_f_42", "weight": 42, "is_open": false, "label": "42" },
+            { "id": "cat_age_12_13_traditional_f_46", "weight": 46, "is_open": false, "label": "46" },
+            { "id": "cat_age_12_13_traditional_f_50", "weight": 50, "is_open": false, "label": "50" },
+            { "id": "cat_age_12_13_traditional_f_55", "weight": 55, "is_open": false, "label": "55" },
+            { "id": "cat_age_12_13_traditional_f_plus55", "weight": 55, "is_open": true, "label": "+55" }
+          ]
+        },
+        "classical": {
+          "male": [
+            { "id": "cat_age_12_13_classical_m_36", "weight": 36, "is_open": false, "label": "36" },
+            { "id": "cat_age_12_13_classical_m_40", "weight": 40, "is_open": false, "label": "40" },
+            { "id": "cat_age_12_13_classical_m_44", "weight": 44, "is_open": false, "label": "44" },
+            { "id": "cat_age_12_13_classical_m_48", "weight": 48, "is_open": false, "label": "48" },
+            { "id": "cat_age_12_13_classical_m_52", "weight": 52, "is_open": false, "label": "52" },
+            { "id": "cat_age_12_13_classical_m_57", "weight": 57, "is_open": false, "label": "57" },
+            { "id": "cat_age_12_13_classical_m_61", "weight": 61, "is_open": false, "label": "61" },
+            { "id": "cat_age_12_13_classical_m_plus61", "weight": 61, "is_open": true, "label": "+61" }
+          ],
+          "female": [
+            { "id": "cat_age_12_13_classical_f_36", "weight": 36, "is_open": false, "label": "36" },
+            { "id": "cat_age_12_13_classical_f_40", "weight": 40, "is_open": false, "label": "40" },
+            { "id": "cat_age_12_13_classical_f_44", "weight": 44, "is_open": false, "label": "44" },
+            { "id": "cat_age_12_13_classical_f_48", "weight": 48, "is_open": false, "label": "48" },
+            { "id": "cat_age_12_13_classical_f_52", "weight": 52, "is_open": false, "label": "52" },
+            { "id": "cat_age_12_13_classical_f_plus52", "weight": 52, "is_open": true, "label": "+52" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "age_14_15",
+      "name": "14-15 years",
+      "min_age": 14,
+      "max_age": 15,
+      "disciplines": {
+        "traditional": {
+          "male": [
+            { "id": "cat_age_14_15_traditional_m_32", "weight": 32, "is_open": false, "label": "32" },
+            { "id": "cat_age_14_15_traditional_m_35", "weight": 35, "is_open": false, "label": "35" },
+            { "id": "cat_age_14_15_traditional_m_38", "weight": 38, "is_open": false, "label": "38" },
+            { "id": "cat_age_14_15_traditional_m_42", "weight": 42, "is_open": false, "label": "42" },
+            { "id": "cat_age_14_15_traditional_m_47", "weight": 47, "is_open": false, "label": "47" },
+            { "id": "cat_age_14_15_traditional_m_53", "weight": 53, "is_open": false, "label": "53" },
+            { "id": "cat_age_14_15_traditional_m_59", "weight": 59, "is_open": false, "label": "59" },
+            { "id": "cat_age_14_15_traditional_m_66", "weight": 66, "is_open": false, "label": "66" },
+            { "id": "cat_age_14_15_traditional_m_73", "weight": 73, "is_open": false, "label": "73" },
+            { "id": "cat_age_14_15_traditional_m_85", "weight": 85, "is_open": false, "label": "85" },
+            { "id": "cat_age_14_15_traditional_m_plus85", "weight": 85, "is_open": true, "label": "+85" }
+          ],
+          "female": [
+            { "id": "cat_age_14_15_traditional_f_30", "weight": 30, "is_open": false, "label": "30" },
+            { "id": "cat_age_14_15_traditional_f_32", "weight": 32, "is_open": false, "label": "32" },
+            { "id": "cat_age_14_15_traditional_f_34", "weight": 34, "is_open": false, "label": "34" },
+            { "id": "cat_age_14_15_traditional_f_37", "weight": 37, "is_open": false, "label": "37" },
+            { "id": "cat_age_14_15_traditional_f_40", "weight": 40, "is_open": false, "label": "40" },
+            { "id": "cat_age_14_15_traditional_f_44", "weight": 44, "is_open": false, "label": "44" },
+            { "id": "cat_age_14_15_traditional_f_48", "weight": 48, "is_open": false, "label": "48" },
+            { "id": "cat_age_14_15_traditional_f_52", "weight": 52, "is_open": false, "label": "52" },
+            { "id": "cat_age_14_15_traditional_f_57", "weight": 57, "is_open": false, "label": "57" },
+            { "id": "cat_age_14_15_traditional_f_plus57", "weight": 57, "is_open": true, "label": "+57" }
+          ]
+        },
+        "classical": {
+          "male": [
+            { "id": "cat_age_14_15_classical_m_44", "weight": 44, "is_open": false, "label": "44" },
+            { "id": "cat_age_14_15_classical_m_48", "weight": 48, "is_open": false, "label": "48" },
+            { "id": "cat_age_14_15_classical_m_52", "weight": 52, "is_open": false, "label": "52" },
+            { "id": "cat_age_14_15_classical_m_57", "weight": 57, "is_open": false, "label": "57" },
+            { "id": "cat_age_14_15_classical_m_61", "weight": 61, "is_open": false, "label": "61" },
+            { "id": "cat_age_14_15_classical_m_66", "weight": 66, "is_open": false, "label": "66" },
+            { "id": "cat_age_14_15_classical_m_70", "weight": 70, "is_open": false, "label": "70" },
+            { "id": "cat_age_14_15_classical_m_plus70", "weight": 70, "is_open": true, "label": "+70" }
+          ],
+          "female": [
+            { "id": "cat_age_14_15_classical_f_44", "weight": 44, "is_open": false, "label": "44" },
+            { "id": "cat_age_14_15_classical_f_48", "weight": 48, "is_open": false, "label": "48" },
+            { "id": "cat_age_14_15_classical_f_52", "weight": 52, "is_open": false, "label": "52" },
+            { "id": "cat_age_14_15_classical_f_57", "weight": 57, "is_open": false, "label": "57" },
+            { "id": "cat_age_14_15_classical_f_61", "weight": 61, "is_open": false, "label": "61" },
+            { "id": "cat_age_14_15_classical_f_plus61", "weight": 61, "is_open": true, "label": "+61" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "age_16_17",
+      "name": "16-17 years",
+      "min_age": 16,
+      "max_age": 17,
+      "disciplines": {
+        "traditional": {
+          "male": [
+            { "id": "cat_age_16_17_traditional_m_42", "weight": 42, "is_open": false, "label": "42" },
+            { "id": "cat_age_16_17_traditional_m_46", "weight": 46, "is_open": false, "label": "46" },
+            { "id": "cat_age_16_17_traditional_m_50", "weight": 50, "is_open": false, "label": "50" },
+            { "id": "cat_age_16_17_traditional_m_54", "weight": 54, "is_open": false, "label": "54" },
+            { "id": "cat_age_16_17_traditional_m_58", "weight": 58, "is_open": false, "label": "58" },
+            { "id": "cat_age_16_17_traditional_m_63", "weight": 63, "is_open": false, "label": "63" },
+            { "id": "cat_age_16_17_traditional_m_69", "weight": 69, "is_open": false, "label": "69" },
+            { "id": "cat_age_16_17_traditional_m_76", "weight": 76, "is_open": false, "label": "76" },
+            { "id": "cat_age_16_17_traditional_m_85", "weight": 85, "is_open": false, "label": "85" },
+            { "id": "cat_age_16_17_traditional_m_plus85", "weight": 85, "is_open": true, "label": "+85" }
+          ],
+          "female": [
+            { "id": "cat_age_16_17_traditional_f_38", "weight": 38, "is_open": false, "label": "38" },
+            { "id": "cat_age_16_17_traditional_f_40", "weight": 40, "is_open": false, "label": "40" },
+            { "id": "cat_age_16_17_traditional_f_43", "weight": 43, "is_open": false, "label": "43" },
+            { "id": "cat_age_16_17_traditional_f_46", "weight": 46, "is_open": false, "label": "46" },
+            { "id": "cat_age_16_17_traditional_f_49", "weight": 49, "is_open": false, "label": "49" },
+            { "id": "cat_age_16_17_traditional_f_52", "weight": 52, "is_open": false, "label": "52" },
+            { "id": "cat_age_16_17_traditional_f_56", "weight": 56, "is_open": false, "label": "56" },
+            { "id": "cat_age_16_17_traditional_f_60", "weight": 60, "is_open": false, "label": "60" },
+            { "id": "cat_age_16_17_traditional_f_65", "weight": 65, "is_open": false, "label": "65" },
+            { "id": "cat_age_16_17_traditional_f_plus65", "weight": 65, "is_open": true, "label": "+65" }
+          ]
+        },
+        "classical": {
+          "male": [
+            { "id": "cat_age_16_17_classical_m_52", "weight": 52, "is_open": false, "label": "52" },
+            { "id": "cat_age_16_17_classical_m_57", "weight": 57, "is_open": false, "label": "57" },
+            { "id": "cat_age_16_17_classical_m_61", "weight": 61, "is_open": false, "label": "61" },
+            { "id": "cat_age_16_17_classical_m_66", "weight": 66, "is_open": false, "label": "66" },
+            { "id": "cat_age_16_17_classical_m_70", "weight": 70, "is_open": false, "label": "70" },
+            { "id": "cat_age_16_17_classical_m_77", "weight": 77, "is_open": false, "label": "77" },
+            { "id": "cat_age_16_17_classical_m_84", "weight": 84, "is_open": false, "label": "84" },
+            { "id": "cat_age_16_17_classical_m_plus84", "weight": 84, "is_open": true, "label": "+84" }
+          ],
+          "female": [
+            { "id": "cat_age_16_17_classical_f_49", "weight": 49, "is_open": false, "label": "49" },
+            { "id": "cat_age_16_17_classical_f_53", "weight": 53, "is_open": false, "label": "53" },
+            { "id": "cat_age_16_17_classical_f_58", "weight": 58, "is_open": false, "label": "58" },
+            { "id": "cat_age_16_17_classical_f_64", "weight": 64, "is_open": false, "label": "64" },
+            { "id": "cat_age_16_17_classical_f_plus64", "weight": 64, "is_open": true, "label": "+64" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "age_18_19",
+      "name": "18-19 years (juniors)",
+      "min_age": 18,
+      "max_age": 19,
+      "disciplines": {
+        "traditional": {
+          "male": [
+            { "id": "cat_age_18_19_traditional_m_57", "weight": 57, "is_open": false, "label": "57" },
+            { "id": "cat_age_18_19_traditional_m_62", "weight": 62, "is_open": false, "label": "62" },
+            { "id": "cat_age_18_19_traditional_m_66", "weight": 66, "is_open": false, "label": "66" },
+            { "id": "cat_age_18_19_traditional_m_71", "weight": 71, "is_open": false, "label": "71" },
+            { "id": "cat_age_18_19_traditional_m_77", "weight": 77, "is_open": false, "label": "77" },
+            { "id": "cat_age_18_19_traditional_m_84", "weight": 84, "is_open": false, "label": "84" },
+            { "id": "cat_age_18_19_traditional_m_92", "weight": 92, "is_open": false, "label": "92" },
+            { "id": "cat_age_18_19_traditional_m_plus92", "weight": 92, "is_open": true, "label": "92+" }
+          ],
+          "female": [
+            { "id": "cat_age_18_19_traditional_f_49", "weight": 49, "is_open": false, "label": "49" },
+            { "id": "cat_age_18_19_traditional_f_53", "weight": 53, "is_open": false, "label": "53" },
+            { "id": "cat_age_18_19_traditional_f_58", "weight": 58, "is_open": false, "label": "58" },
+            { "id": "cat_age_18_19_traditional_f_64", "weight": 64, "is_open": false, "label": "64" },
+            { "id": "cat_age_18_19_traditional_f_71", "weight": 71, "is_open": false, "label": "71" },
+            { "id": "cat_age_18_19_traditional_f_plus71", "weight": 71, "is_open": true, "label": "71+" }
+          ]
+        },
+        "classical": {
+          "male": [
+            { "id": "cat_age_18_19_classical_m_57", "weight": 57, "is_open": false, "label": "57" },
+            { "id": "cat_age_18_19_classical_m_62", "weight": 62, "is_open": false, "label": "62" },
+            { "id": "cat_age_18_19_classical_m_66", "weight": 66, "is_open": false, "label": "66" },
+            { "id": "cat_age_18_19_classical_m_71", "weight": 71, "is_open": false, "label": "71" },
+            { "id": "cat_age_18_19_classical_m_77", "weight": 77, "is_open": false, "label": "77" },
+            { "id": "cat_age_18_19_classical_m_84", "weight": 84, "is_open": false, "label": "84" },
+            { "id": "cat_age_18_19_classical_m_92", "weight": 92, "is_open": false, "label": "92" },
+            { "id": "cat_age_18_19_classical_m_100", "weight": 100, "is_open": false, "label": "100" },
+            { "id": "cat_age_18_19_classical_m_plus100", "weight": 100, "is_open": true, "label": "+100" }
+          ],
+          "female": [
+            { "id": "cat_age_18_19_classical_f_53", "weight": 53, "is_open": false, "label": "53" },
+            { "id": "cat_age_18_19_classical_f_58", "weight": 58, "is_open": false, "label": "58" },
+            { "id": "cat_age_18_19_classical_f_64", "weight": 64, "is_open": false, "label": "64" },
+            { "id": "cat_age_18_19_classical_f_71", "weight": 71, "is_open": false, "label": "71" },
+            { "id": "cat_age_18_19_classical_f_plus71", "weight": 71, "is_open": true, "label": "+71" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "age_18_plus",
+      "name": "Adults (18+)",
+      "min_age": 18,
+      "max_age": null,
+      "disciplines": {
+        "traditional": {
+          "male": [
+            { "id": "cat_age_18_plus_traditional_m_57", "weight": 57, "is_open": false, "label": "57" },
+            { "id": "cat_age_18_plus_traditional_m_62", "weight": 62, "is_open": false, "label": "62" },
+            { "id": "cat_age_18_plus_traditional_m_66", "weight": 66, "is_open": false, "label": "66" },
+            { "id": "cat_age_18_plus_traditional_m_71", "weight": 71, "is_open": false, "label": "71" },
+            { "id": "cat_age_18_plus_traditional_m_77", "weight": 77, "is_open": false, "label": "77" },
+            { "id": "cat_age_18_plus_traditional_m_84", "weight": 84, "is_open": false, "label": "84" },
+            { "id": "cat_age_18_plus_traditional_m_92", "weight": 92, "is_open": false, "label": "92" },
+            { "id": "cat_age_18_plus_traditional_m_100", "weight": 100, "is_open": false, "label": "100" },
+            { "id": "cat_age_18_plus_traditional_m_plus100", "weight": 100, "is_open": true, "label": "+100" }
+          ],
+          "female": [
+            { "id": "cat_age_18_plus_traditional_f_53", "weight": 53, "is_open": false, "label": "53" },
+            { "id": "cat_age_18_plus_traditional_f_58", "weight": 58, "is_open": false, "label": "58" },
+            { "id": "cat_age_18_plus_traditional_f_64", "weight": 64, "is_open": false, "label": "64" },
+            { "id": "cat_age_18_plus_traditional_f_71", "weight": 71, "is_open": false, "label": "71" },
+            { "id": "cat_age_18_plus_traditional_f_plus71", "weight": 71, "is_open": true, "label": "+71" }
+          ]
+        },
+        "classical": {
+          "male": [
+            { "id": "cat_age_18_plus_classical_m_57", "weight": 57, "is_open": false, "label": "57" },
+            { "id": "cat_age_18_plus_classical_m_62", "weight": 62, "is_open": false, "label": "62" },
+            { "id": "cat_age_18_plus_classical_m_66", "weight": 66, "is_open": false, "label": "66" },
+            { "id": "cat_age_18_plus_classical_m_71", "weight": 71, "is_open": false, "label": "71" },
+            { "id": "cat_age_18_plus_classical_m_77", "weight": 77, "is_open": false, "label": "77" },
+            { "id": "cat_age_18_plus_classical_m_84", "weight": 84, "is_open": false, "label": "84" },
+            { "id": "cat_age_18_plus_classical_m_92", "weight": 92, "is_open": false, "label": "92" },
+            { "id": "cat_age_18_plus_classical_m_100", "weight": 100, "is_open": false, "label": "100" },
+            { "id": "cat_age_18_plus_classical_m_plus100", "weight": 100, "is_open": true, "label": "+100" }
+          ],
+          "female": [
+            { "id": "cat_age_18_plus_classical_f_53", "weight": 53, "is_open": false, "label": "53" },
+            { "id": "cat_age_18_plus_classical_f_58", "weight": 58, "is_open": false, "label": "58" },
+            { "id": "cat_age_18_plus_classical_f_64", "weight": 64, "is_open": false, "label": "64" },
+            { "id": "cat_age_18_plus_classical_f_71", "weight": 71, "is_open": false, "label": "71" },
+            { "id": "cat_age_18_plus_classical_f_plus71", "weight": 71, "is_open": true, "label": "+71" }
+          ]
+        }
+      }
+    }
+  ],
+  "units": "kg",
+  "notes": "All text is English. Each category has a unique 'id'. Open/heavy categories use 'is_open': true and label starts with '+'."
+}

@@ -66,6 +66,7 @@ model Participant {
   dateOfBirth      DateTime
   gender           Gender
   weight           Float // вес в кг
+  organization     String? // организация/клуб спортсмена
   phone            String?
   email            String?
   emergencyContact String?
