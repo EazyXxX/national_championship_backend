@@ -16,6 +16,7 @@ export const typeDefs = gql`
     updatedAt: DateTime!
     events: [Event!]!
     isAdmin: Boolean
+    isSuperAdmin: Boolean
     registrations: [EventRegistration!]!
   }
 
@@ -33,6 +34,9 @@ export const typeDefs = gql`
     createdBy: User!
     registrations: [EventRegistration!]!
     competitionRegistrations: [CompetitionRegistration!]!
+    mats: [Mat!]!
+    brackets: [Bracket!]!
+    judges: [EventJudge!]!
   }
 
   type EventImage {
@@ -111,6 +115,7 @@ export const typeDefs = gql`
     createdAt: DateTime!
     updatedAt: DateTime!
     competitionRegistrations: [CompetitionRegistration!]!
+    brackets: [Bracket!]!
   }
 
   enum Gender {
@@ -123,6 +128,96 @@ export const typeDefs = gql`
     APPROVED
     REJECTED
     CANCELLED
+  }
+
+  enum FightStatus {
+    SCHEDULED
+    IN_PROGRESS
+    COMPLETED
+    CANCELLED
+  }
+
+  type Judge {
+    id: ID!
+    firstName: String!
+    lastName: String!
+    middleName: String
+    phone: String
+    email: String
+    isActive: Boolean!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+    events: [EventJudge!]!
+    mats: [MatJudge!]!
+    fights: [Fight!]!
+  }
+
+  type EventJudge {
+    id: ID!
+    event: Event!
+    judge: Judge!
+    createdAt: DateTime!
+  }
+
+  type Mat {
+    id: ID!
+    event: Event!
+    name: String!
+    number: Int!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+    fights: [Fight!]!
+    judges: [MatJudge!]!
+  }
+
+  type MatJudge {
+    id: ID!
+    mat: Mat!
+    judge: Judge!
+    role: String
+    createdAt: DateTime!
+  }
+
+  type Bracket {
+    id: ID!
+    event: Event!
+    weightCategory: WeightCategory!
+    bracketSize: Int!
+    startTime: DateTime
+    createdAt: DateTime!
+    updatedAt: DateTime!
+    fights: [Fight!]!
+  }
+
+  type Fight {
+    id: ID!
+    bracket: Bracket!
+    mat: Mat
+    judge: Judge # один судья на бой
+    round: Int!
+    position: Int!
+    isFinal: Boolean!
+    participant1: Participant
+    participant2: Participant
+    isBye: Boolean!
+    scheduledTime: DateTime
+    actualStartTime: DateTime
+    actualEndTime: DateTime
+    # Очки и результаты (один судья на бой)
+    participant1Score: Int!
+    participant2Score: Int!
+    participant1Submission: Boolean!
+    participant2Submission: Boolean!
+    overtimePlayed: Boolean!
+    overtimeParticipant1Score: Int
+    overtimeParticipant2Score: Int
+    judgeDecision: Boolean!
+    judgeDecisionWinner: Participant
+    judgeDecisionReason: String
+    winner: Participant
+    status: FightStatus!
+    createdAt: DateTime!
+    updatedAt: DateTime!
   }
 
   type AuthPayload {
@@ -152,6 +247,26 @@ export const typeDefs = gql`
     participant(id: ID!): Participant
     competitionRegistrations: [CompetitionRegistration!]!
     competitionRegistrationsByEvent(eventId: ID!): [CompetitionRegistration!]!
+    
+    # Judges queries
+    judges: [Judge!]!
+    judge(id: ID!): Judge
+    judgesByEvent(eventId: ID!): [Judge!]!
+    
+    # Mats queries
+    matsByEvent(eventId: ID!): [Mat!]!
+    mat(id: ID!): Mat
+    
+    # Brackets queries
+    bracketsByEvent(eventId: ID!): [Bracket!]!
+    bracket(id: ID!): Bracket
+    bracketByCategory(eventId: ID!, weightCategoryId: ID!): Bracket
+    
+    # Fights queries
+    fightsByBracket(bracketId: ID!): [Fight!]!
+    fight(id: ID!): Fight
+    fightsByMat(matId: ID!): [Fight!]!
+    nextFightByMat(matId: ID!): Fight
   }
 
   type Mutation {
@@ -243,5 +358,59 @@ export const typeDefs = gql`
       ageGroupId: ID!
       disciplineId: ID!
     ): WeightCategory!
+    
+    # Judges management
+    createJudge(
+      firstName: String!
+      lastName: String!
+      middleName: String
+      phone: String
+      email: String
+    ): Judge!
+    updateJudge(
+      id: ID!
+      firstName: String
+      lastName: String
+      middleName: String
+      phone: String
+      email: String
+      isActive: Boolean
+    ): Judge!
+    deleteJudge(id: ID!): Judge!
+    assignJudgeToEvent(eventId: ID!, judgeId: ID!): EventJudge!
+    removeJudgeFromEvent(eventId: ID!, judgeId: ID!): EventJudge!
+    
+    # Mats management
+    createMat(eventId: ID!, name: String!, number: Int!): Mat!
+    updateMat(id: ID!, name: String, number: Int): Mat!
+    deleteMat(id: ID!): Mat!
+    assignJudgeToMat(matId: ID!, judgeId: ID!, role: String): MatJudge!
+    removeJudgeFromMat(matId: ID!, judgeId: ID!): MatJudge!
+    
+    # Brackets management
+    generateBracketsForEvent(eventId: ID!): [Bracket!]!
+    deleteBracket(id: ID!): Bracket!
+    
+    # Fights management
+    startFight(id: ID!): Fight!
+    updateFightScores(
+      fightId: ID!
+      participant1Score: Int
+      participant2Score: Int
+      participant1Submission: Boolean
+      participant2Submission: Boolean
+    ): Fight!
+    startOvertime(fightId: ID!): Fight!
+    updateOvertimeScores(
+      fightId: ID!
+      overtimeParticipant1Score: Int
+      overtimeParticipant2Score: Int
+    ): Fight!
+    submitJudgeDecision(
+      fightId: ID!
+      winnerId: ID!
+      reason: String!
+    ): Fight!
+    completeFight(id: ID!): Fight!
   }
 `;

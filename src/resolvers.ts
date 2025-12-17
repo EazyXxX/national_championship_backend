@@ -5,6 +5,9 @@ import jwt from "jsonwebtoken";
 import type { Context } from "./context";
 import type { Event, ResolversTypes, Maybe } from "./generated/graphql";
 import { deleteAvatarFile, deleteIdDocFile } from "./utils/upload";
+import { BracketService } from "./services/bracketService";
+import { FightService } from "./services/fightService";
+import { BracketValidators } from "./utils/validators/bracketValidators";
 
 export const resolvers = {
   Query: {
@@ -262,6 +265,251 @@ export const resolvers = {
             }
           }
         }
+      });
+    },
+    // Judges queries
+    judges: async (_parent, _args, { prisma }: Context): Promise<any[]> => {
+      return prisma.judge.findMany({
+        orderBy: { lastName: 'asc' },
+      });
+    },
+    judge: async (_parent, { id }, { prisma }: Context): Promise<any> => {
+      return prisma.judge.findUnique({
+        where: { id },
+        include: {
+          events: {
+            include: { event: true },
+          },
+          mats: {
+            include: { mat: true },
+          },
+        },
+      });
+    },
+    judgesByEvent: async (_parent, { eventId }, { prisma }: Context): Promise<any[]> => {
+      const eventJudges = await prisma.eventJudge.findMany({
+        where: { eventId },
+        include: { judge: true },
+      });
+      return eventJudges.map((ej) => ej.judge);
+    },
+    // Mats queries
+    matsByEvent: async (_parent, { eventId }, { prisma }: Context): Promise<any[]> => {
+      return prisma.mat.findMany({
+        where: { eventId },
+        orderBy: { number: 'asc' },
+        include: {
+          judges: {
+            include: { judge: true },
+          },
+        },
+      });
+    },
+    mat: async (_parent, { id }, { prisma }: Context): Promise<any> => {
+      return prisma.mat.findUnique({
+        where: { id },
+        include: {
+          event: true,
+          judges: {
+            include: { judge: true },
+          },
+          fights: {
+            include: {
+              participant1: true,
+              participant2: true,
+              winner: true,
+            },
+          },
+        },
+      });
+    },
+    // Brackets queries
+    bracketsByEvent: async (_parent, { eventId }, { prisma }: Context): Promise<any[]> => {
+      return prisma.bracket.findMany({
+        where: { eventId },
+        include: {
+          weightCategory: {
+            include: {
+              ageGroup: true,
+              discipline: true,
+            },
+          },
+          fights: {
+            include: {
+              participant1: true,
+              participant2: true,
+              winner: true,
+              mat: true,
+            },
+            orderBy: [
+              { round: 'asc' },
+              { position: 'asc' },
+            ],
+          },
+        },
+      });
+    },
+    bracket: async (_parent, { id }, { prisma }: Context): Promise<any> => {
+      return prisma.bracket.findUnique({
+        where: { id },
+        include: {
+          event: true,
+          weightCategory: {
+            include: {
+              ageGroup: true,
+              discipline: true,
+            },
+          },
+          fights: {
+            include: {
+              participant1: true,
+              participant2: true,
+              winner: true,
+              mat: true,
+              judge: true,
+            },
+            orderBy: [
+              { round: 'asc' },
+              { position: 'asc' },
+            ],
+          },
+        },
+      });
+    },
+    bracketByCategory: async (_parent, { eventId, weightCategoryId }, { prisma }: Context): Promise<any> => {
+      return prisma.bracket.findUnique({
+        where: {
+          eventId_weightCategoryId: {
+            eventId,
+            weightCategoryId,
+          },
+        },
+        include: {
+          event: true,
+          weightCategory: {
+            include: {
+              ageGroup: true,
+              discipline: true,
+            },
+          },
+          fights: {
+            include: {
+              participant1: true,
+              participant2: true,
+              winner: true,
+              mat: true,
+            },
+            orderBy: [
+              { round: 'asc' },
+              { position: 'asc' },
+            ],
+          },
+        },
+      });
+    },
+    // Fights queries
+    fightsByBracket: async (_parent, { bracketId }, { prisma }: Context): Promise<any[]> => {
+      return prisma.fight.findMany({
+        where: { bracketId },
+        include: {
+          participant1: true,
+          participant2: true,
+          winner: true,
+          mat: true,
+          judgeScores: {
+            include: { judge: true },
+          },
+        },
+        orderBy: [
+          { round: 'asc' },
+          { position: 'asc' },
+        ],
+      });
+    },
+    fight: async (_parent, { id }, { prisma }: Context): Promise<any> => {
+      return prisma.fight.findUnique({
+        where: { id },
+        include: {
+          bracket: {
+            include: {
+              event: true,
+              weightCategory: {
+                include: {
+                  ageGroup: true,
+                  discipline: true,
+                },
+              },
+            },
+          },
+          participant1: true,
+          participant2: true,
+          winner: true,
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+            },
+          },
+          judgeScores: {
+            include: { judge: true },
+          },
+        },
+      });
+    },
+    fightsByMat: async (_parent, { matId }, { prisma }: Context): Promise<any[]> => {
+      return prisma.fight.findMany({
+        where: { matId },
+        include: {
+          participant1: true,
+          participant2: true,
+          winner: true,
+          bracket: {
+            include: {
+              weightCategory: {
+                include: {
+                  ageGroup: true,
+                  discipline: true,
+                },
+              },
+            },
+          },
+        },
+        orderBy: [
+          { scheduledTime: 'asc' },
+          { round: 'asc' },
+          { position: 'asc' },
+        ],
+      });
+    },
+    nextFightByMat: async (_parent, { matId }, { prisma }: Context): Promise<any> => {
+      return prisma.fight.findFirst({
+        where: {
+          matId,
+          status: { in: ['SCHEDULED', 'IN_PROGRESS'] },
+        },
+        include: {
+          participant1: true,
+          participant2: true,
+          bracket: {
+            include: {
+              weightCategory: {
+                include: {
+                  ageGroup: true,
+                  discipline: true,
+                },
+              },
+            },
+          },
+          judgeScores: {
+            include: { judge: true },
+          },
+        },
+        orderBy: [
+          { scheduledTime: 'asc' },
+          { round: 'asc' },
+          { position: 'asc' },
+        ],
       });
     },
   },
@@ -921,6 +1169,524 @@ export const resolvers = {
         include: { ageGroup: true, discipline: true }
       });
     },
+    // Judges mutations
+    createJudge: async (_parent, { firstName, lastName, middleName, phone, email }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAdmin(user);
+      // Prisma проверит required поля
+      return prisma.judge.create({
+        data: { firstName, lastName, middleName, phone, email },
+      });
+    },
+    updateJudge: async (_parent, { id, firstName, lastName, middleName, phone, email, isActive }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAdmin(user);
+      if (firstName !== undefined && firstName.trim().length === 0) {
+        throw new GraphQLError("Имя не может быть пустым.");
+      }
+      if (lastName !== undefined && lastName.trim().length === 0) {
+        throw new GraphQLError("Фамилия не может быть пустой.");
+      }
+      if (isActive !== undefined && !user.isSuperAdmin) {
+        throw new GraphQLError("Только супер-администратор может изменять статус активности судьи.");
+      }
+      return prisma.judge.update({
+        where: { id },
+        data: { firstName, lastName, middleName, phone, email, isActive },
+      });
+    },
+    deleteJudge: async (_parent, { id }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAdmin(user);
+      return prisma.judge.delete({
+        where: { id },
+      });
+    },
+    assignJudgeToEvent: async (_parent, { eventId, judgeId }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAdmin(user);
+      await validators.requireJudgeStatus(judgeId);
+      // Prisma проверит существование event/judge и unique constraint
+      return prisma.eventJudge.create({
+        data: { eventId, judgeId },
+        include: {
+          event: true,
+          judge: true,
+        },
+      });
+    },
+    removeJudgeFromEvent: async (_parent, { eventId, judgeId }, { prisma, user }: Context) => {
+      if (!user || !(user.isAdmin || user.isSuperAdmin)) throw new GraphQLError("Forbidden");
+      const eventJudge = await prisma.eventJudge.findUnique({
+        where: {
+          eventId_judgeId: { eventId, judgeId },
+        },
+      });
+      if (!eventJudge) throw new GraphQLError("Связь не найдена");
+      await prisma.eventJudge.delete({
+        where: { id: eventJudge.id },
+      });
+      return eventJudge;
+    },
+    // Mats mutations
+    createMat: async (_parent, { eventId, name, number }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAdmin(user);
+      // Prisma проверит существование event (foreign key) и required поля
+      return prisma.mat.create({
+        data: { eventId, name, number },
+        include: {
+          event: true,
+          judges: {
+            include: { judge: true },
+          },
+        },
+      });
+    },
+    updateMat: async (_parent, { id, name, number }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAdmin(user);
+      if (name !== undefined && name.trim().length === 0) {
+        throw new GraphQLError("Название ковра не может быть пустым.");
+      }
+      if (number !== undefined && number < 1) {
+        throw new GraphQLError("Номер ковра должен быть положительным числом.");
+      }
+      const mat = await prisma.mat.findUnique({ where: { id } });
+      if (!mat) {
+        throw new GraphQLError("Ковёр не найден.");
+      }
+      if (number !== undefined && number !== mat.number) {
+        const existing = await prisma.mat.findFirst({
+          where: { eventId: mat.eventId, number },
+        });
+        if (existing) {
+          throw new GraphQLError(`Ковёр с номером ${number} уже существует для этого события.`);
+        }
+      }
+      return prisma.mat.update({
+        where: { id },
+        data: { name, number },
+        include: {
+          event: true,
+          judges: {
+            include: { judge: true },
+          },
+        },
+      });
+    },
+    deleteMat: async (_parent, { id }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAdmin(user);
+      const mat = await prisma.mat.findUnique({
+        where: { id },
+        include: { fights: true },
+      });
+      if (!mat) {
+        throw new GraphQLError("Ковёр не найден.");
+      }
+      if (mat.fights.length > 0) {
+        throw new GraphQLError("Нельзя удалить ковёр, на котором уже есть бои.");
+      }
+      return prisma.mat.delete({
+        where: { id },
+      });
+    },
+    assignJudgeToMat: async (_parent, { matId, judgeId, role }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAdmin(user);
+      const mat = await prisma.mat.findUnique({ where: { id: matId } });
+      if (!mat) throw new GraphQLError('Ковёр не найден.');
+      await validators.requireJudgeStatus(judgeId);
+      await validators.requireJudgeOnEvent(mat.eventId, judgeId);
+      // Prisma проверит unique constraint
+      return prisma.matJudge.create({
+        data: { matId, judgeId, role },
+        include: {
+          mat: true,
+          judge: true,
+        },
+      });
+    },
+    removeJudgeFromMat: async (_parent, { matId, judgeId }, { prisma, user }: Context) => {
+      if (!user || !(user.isAdmin || user.isSuperAdmin)) throw new GraphQLError("Forbidden");
+      const matJudge = await prisma.matJudge.findUnique({
+        where: {
+          matId_judgeId: { matId, judgeId },
+        },
+      });
+      if (!matJudge) throw new GraphQLError("Связь не найдена");
+      await prisma.matJudge.delete({
+        where: { id: matJudge.id },
+      });
+      return matJudge;
+    },
+    // Brackets mutations
+    generateBracketsForEvent: async (_parent, { eventId }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAdmin(user);
+      await validators.validateGenerateBrackets(eventId);
+      const bracketService = new BracketService(prisma);
+      return bracketService.generateBracketsForEvent(eventId);
+    },
+    deleteBracket: async (_parent, { id }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAdmin(user);
+      const bracket = await prisma.bracket.findUnique({
+        where: { id },
+        include: {
+          fights: {
+            where: { status: { in: ['IN_PROGRESS', 'COMPLETED'] } },
+          },
+        },
+      });
+      if (!bracket) {
+        throw new GraphQLError("Сетка не найдена.");
+      }
+      if (bracket.fights.length > 0) {
+        throw new GraphQLError("Нельзя удалить сетку, в которой уже есть завершенные или идущие бои.");
+      }
+      return prisma.bracket.delete({
+        where: { id },
+      });
+    },
+    // Fights mutations
+    startFight: async (_parent, { id }, { prisma, user }: Context) => {
+      if (!user) throw new GraphQLError("Not authenticated");
+      
+      const fight = await prisma.fight.findUnique({
+        where: { id },
+        include: {
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+            },
+          },
+        },
+      });
+
+      if (!fight) throw new GraphQLError("Бой не найден.");
+      if (fight.status !== 'SCHEDULED') throw new GraphQLError("Бой уже начат или завершен.");
+      if (fight.isBye) throw new GraphQLError("Нельзя начать автоматический проход.");
+
+      // Проверяем, что на ковер назначены судьи
+      if (!fight.mat || fight.mat.judges.length === 0) {
+        throw new GraphQLError("На ковер этого боя не назначены судьи.");
+      }
+
+      // Начинаем бой (судья не назначается - любой судья с ковра может судить)
+      return prisma.fight.update({
+        where: { id },
+        data: {
+          status: 'IN_PROGRESS',
+          actualStartTime: new Date(),
+        },
+        include: {
+          participant1: true,
+          participant2: true,
+          bracket: true,
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+            },
+          },
+        },
+      });
+    },
+    updateFightScores: async (_parent, { fightId, participant1Score, participant2Score, participant1Submission, participant2Submission }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAuth(user);
+      
+      const fight = await prisma.fight.findUnique({ 
+        where: { id: fightId },
+        include: {
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+            },
+          },
+        },
+      });
+      
+      if (!fight) throw new GraphQLError('Бой не найден.');
+      if (fight.status !== 'IN_PROGRESS') {
+        throw new GraphQLError('Очки можно вводить только пока бой в процессе. Бой должен быть начат и не завершен.');
+      }
+      if (fight.isBye) throw new GraphQLError('Нельзя обновлять очки для автоматического прохода.');
+      if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
+      
+      // Проверяем, что текущий пользователь является судьей, назначенным на ковер этого боя
+      const judge = await prisma.judge.findFirst({
+        where: {
+          email: user.email,
+          isActive: true,
+        },
+      });
+      
+      if (!judge) {
+        throw new GraphQLError('Вы не являетесь активным судьей.');
+      }
+      
+      const isJudgeOnMat = fight.mat.judges.some((mj) => mj.judgeId === judge.id);
+      if (!isJudgeOnMat) {
+        throw new GraphQLError('Вы не назначены на ковер этого боя.');
+      }
+      
+      // Устанавливаем judgeId при первом вводе очков (для истории)
+      const updateData: any = {
+        participant1Score: participant1Score !== undefined ? participant1Score : undefined,
+        participant2Score: participant2Score !== undefined ? participant2Score : undefined,
+        participant1Submission: participant1Submission !== undefined ? participant1Submission : undefined,
+        participant2Submission: participant2Submission !== undefined ? participant2Submission : undefined,
+      };
+      
+      // Если судья еще не назначен, назначаем того, кто первый ввел очки
+      if (!fight.judgeId) {
+        updateData.judgeId = judge.id;
+      }
+      
+      // Обновляем очки напрямую в Fight
+      return prisma.fight.update({
+        where: { id: fightId },
+        data: updateData,
+        include: {
+          bracket: true,
+          mat: true,
+          judge: true,
+          participant1: true,
+          participant2: true,
+          winner: true,
+        },
+      });
+    },
+    startOvertime: async (_parent, { fightId }, { prisma, user }: Context) => {
+      if (!user) throw new GraphQLError("Not authenticated");
+      
+      const fight = await prisma.fight.findUnique({
+        where: { id: fightId },
+        include: {
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+            },
+          },
+        },
+      });
+      
+      if (!fight) throw new GraphQLError('Бой не найден.');
+      if (fight.status !== 'IN_PROGRESS') {
+        throw new GraphQLError('Овертайм можно начать только пока бой в процессе.');
+      }
+      if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
+      
+      // Проверяем, что текущий пользователь является судьей, назначенным на ковер этого боя
+      const judge = await prisma.judge.findFirst({
+        where: {
+          email: user.email,
+          isActive: true,
+        },
+      });
+      
+      if (!judge) {
+        throw new GraphQLError('Вы не являетесь активным судьей.');
+      }
+      
+      const isJudgeOnMat = fight.mat.judges.some((mj) => mj.judgeId === judge.id);
+      if (!isJudgeOnMat) {
+        throw new GraphQLError('Вы не назначены на ковер этого боя.');
+      }
+      
+      return prisma.fight.update({
+        where: { id: fightId },
+        data: {
+          overtimePlayed: true,
+        },
+        include: {
+          bracket: true,
+          mat: true,
+          judge: true,
+          participant1: true,
+          participant2: true,
+          winner: true,
+        },
+      });
+    },
+    updateOvertimeScores: async (_parent, { fightId, overtimeParticipant1Score, overtimeParticipant2Score }, { prisma, user }: Context) => {
+      if (!user) throw new GraphQLError("Not authenticated");
+      
+      const fight = await prisma.fight.findUnique({ 
+        where: { id: fightId },
+        include: {
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+            },
+          },
+        },
+      });
+      
+      if (!fight) throw new GraphQLError('Бой не найден.');
+      if (fight.status !== 'IN_PROGRESS') {
+        throw new GraphQLError('Очки овертайма можно вводить только пока бой в процессе.');
+      }
+      if (!fight.overtimePlayed) throw new GraphQLError('Овертайм еще не начат.');
+      if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
+      
+      // Проверяем, что текущий пользователь является судьей, назначенным на ковер этого боя
+      const judge = await prisma.judge.findFirst({
+        where: {
+          email: user.email,
+          isActive: true,
+        },
+      });
+      
+      if (!judge) {
+        throw new GraphQLError('Вы не являетесь активным судьей.');
+      }
+      
+      const isJudgeOnMat = fight.mat.judges.some((mj) => mj.judgeId === judge.id);
+      if (!isJudgeOnMat) {
+        throw new GraphQLError('Вы не назначены на ковер этого боя.');
+      }
+      
+      return prisma.fight.update({
+        where: { id: fightId },
+        data: {
+          overtimeParticipant1Score,
+          overtimeParticipant2Score,
+        },
+        include: {
+          bracket: true,
+          mat: true,
+          judge: true,
+          participant1: true,
+          participant2: true,
+          winner: true,
+        },
+      });
+    },
+    submitJudgeDecision: async (_parent, { fightId, winnerId, reason }, { prisma, user }: Context) => {
+      if (!user) throw new GraphQLError("Not authenticated");
+      
+      const fight = await prisma.fight.findUnique({
+        where: { id: fightId },
+        include: {
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+            },
+          },
+        },
+      });
+      
+      if (!fight) throw new GraphQLError('Бой не найден.');
+      if (fight.status !== 'IN_PROGRESS') {
+        throw new GraphQLError('Судейское решение можно ввести только пока бой в процессе.');
+      }
+      if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
+      
+      // Проверяем, что текущий пользователь является судьей, назначенным на ковер этого боя
+      const judge = await prisma.judge.findFirst({
+        where: {
+          email: user.email,
+          isActive: true,
+        },
+      });
+      
+      if (!judge) {
+        throw new GraphQLError('Вы не являетесь активным судьей.');
+      }
+      
+      const isJudgeOnMat = fight.mat.judges.some((mj) => mj.judgeId === judge.id);
+      if (!isJudgeOnMat) {
+        throw new GraphQLError('Вы не назначены на ковер этого боя.');
+      }
+      
+      return prisma.fight.update({
+        where: { id: fightId },
+        data: {
+          judgeDecision: true,
+          judgeDecisionWinnerId: winnerId,
+          judgeDecisionReason: reason,
+          winnerId,
+        },
+        include: {
+          bracket: true,
+          mat: true,
+          judge: true,
+          participant1: true,
+          participant2: true,
+          winner: true,
+        },
+      });
+    },
+    completeFight: async (_parent, { id }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAuth(user);
+      
+      const fight = await prisma.fight.findUnique({
+        where: { id },
+        include: {
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+            },
+          },
+        },
+      });
+      
+      if (!fight) throw new GraphQLError('Бой не найден.');
+      if (fight.status !== 'IN_PROGRESS') {
+        throw new GraphQLError('Бой можно завершить только пока он в процессе.');
+      }
+      if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
+      
+      // Проверяем, что текущий пользователь является судьей, назначенным на ковер этого боя
+      const judge = await prisma.judge.findFirst({
+        where: {
+          email: user.email,
+          isActive: true,
+        },
+      });
+      
+      if (!judge) {
+        throw new GraphQLError('Вы не являетесь активным судьей.');
+      }
+      
+      const isJudgeOnMat = fight.mat.judges.some((mj) => mj.judgeId === judge.id);
+      if (!isJudgeOnMat) {
+        throw new GraphQLError('Вы не назначены на ковер этого боя.');
+      }
+      
+      await validators.validateCompleteFight(id);
+      const fightService = new FightService(prisma);
+      await fightService.completeFight(id);
+      return prisma.fight.findUnique({
+        where: { id },
+        include: {
+          participant1: true,
+          participant2: true,
+          winner: true,
+          bracket: true,
+          mat: true,
+          judge: true,
+        },
+      });
+    },
   },
   Event: {
     imageUrls: (parent) => {
@@ -931,10 +1697,56 @@ export const resolvers = {
     competitionRegistrations: async (parent, _args, { prisma }: Context) => {
       return prisma.competitionRegistration.findMany({ where: { eventId: (parent as any).id }, include: { participant: true, weightCategory: true } });
     },
+    mats: async (parent, _args, { prisma }: Context) => {
+      return prisma.mat.findMany({
+        where: { eventId: (parent as any).id },
+        orderBy: { number: 'asc' },
+        include: {
+          judges: {
+            include: { judge: true },
+          },
+        },
+      });
+    },
+    brackets: async (parent, _args, { prisma }: Context) => {
+      return prisma.bracket.findMany({
+        where: { eventId: (parent as any).id },
+        include: {
+          weightCategory: {
+            include: {
+              ageGroup: true,
+              discipline: true,
+            },
+          },
+        },
+      });
+    },
+    judges: async (parent, _args, { prisma }: Context) => {
+      const eventJudges = await prisma.eventJudge.findMany({
+        where: { eventId: (parent as any).id },
+        include: { judge: true },
+      });
+      return eventJudges;
+    },
   },
   WeightCategory: {
     competitionRegistrations: async (parent, _args, { prisma }: Context) => {
       return prisma.competitionRegistration.findMany({ where: { weightCategoryId: (parent as any).id }, include: { participant: true, event: true } });
+    },
+    brackets: async (parent, _args, { prisma }: Context) => {
+      return prisma.bracket.findMany({
+        where: { weightCategoryId: (parent as any).id },
+        include: {
+          event: true,
+          fights: {
+            include: {
+              participant1: true,
+              participant2: true,
+              winner: true,
+            },
+          },
+        },
+      });
     },
   },
   User: {

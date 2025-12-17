@@ -7,6 +7,33 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ============================================
+// Enums
+// ============================================
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum RegistrationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum FightStatus {
+  SCHEDULED // запланирован
+  IN_PROGRESS // идет
+  COMPLETED // завершен
+  CANCELLED // отменен
+}
+
+// ============================================
+// Models
+// ============================================
+
 model User {
   id            String              @id @default(uuid())
   email         String              @unique
@@ -39,6 +66,9 @@ model Event {
   registrations            EventRegistration[]
   competitionRegistrations CompetitionRegistration[]
   images                   EventImage[]
+  mats                     Mat[]
+  brackets                 Bracket[]
+  judges                   EventJudge[]
 }
 
 model EventImage {
@@ -78,6 +108,9 @@ model Participant {
   createdAt        DateTime                  @default(now())
   updatedAt        DateTime                  @updatedAt
   registrations    CompetitionRegistration[]
+  fightsAsFirst    Fight[]                   @relation("FightParticipant1")
+  fightsAsSecond   Fight[]                   @relation("FightParticipant2")
+  wonFights        Fight[]                   @relation("FightWinner")
 }
 
 model CompetitionRegistration {
@@ -94,30 +127,6 @@ model CompetitionRegistration {
   updatedAt        DateTime           @updatedAt
 
   @@unique([participantId, eventId])
-}
-
-enum RegistrationStatus {
-  PENDING
-  APPROVED
-  REJECTED
-  CANCELLED
-}
-
-model Book {
-  id          String   @id @default(uuid())
-  title       String
-  author      String
-  year        Int
-  genre       String
-  isbn        String   @unique
-  description String
-  pages       Int
-  language    String
-  rating      Float
-  status      String
-  coverUrl    String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
 }
 
 model AgeGroup {
@@ -151,13 +160,121 @@ model WeightCategory {
   discipline               Discipline                @relation(fields: [disciplineId], references: [id], onDelete: Cascade)
   disciplineId             String
   competitionRegistrations CompetitionRegistration[]
+  brackets                 Bracket[]
   createdAt                DateTime                  @default(now())
   updatedAt                DateTime                  @updatedAt
 
   @@unique([ageGroupId, disciplineId, gender, weight, isOpen])
 }
 
-enum Gender {
-  MALE
-  FEMALE
+// Модель судьи
+model Judge {
+  id         String       @id @default(uuid())
+  firstName  String
+  lastName   String
+  middleName String?
+  phone      String?
+  email      String?
+  isActive   Boolean      @default(true) // активен ли судья (можно деактивировать без удаления)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  events     EventJudge[] // связь с событиями
+  mats       MatJudge[]
+  fights     Fight[] // судья назначается на конкретный бой
 }
+
+// Промежуточная таблица для связи судей с событиями
+model EventJudge {
+  id        String   @id @default(uuid())
+  eventId   String
+  judgeId   String
+  createdAt DateTime @default(now())
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  judge     Judge    @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, judgeId])
+}
+
+// Модель ковра
+model Mat {
+  id        String     @id @default(uuid())
+  eventId   String
+  name      String // название ковра, например "Ковёр 1", "Главный ковёр"
+  number    Int // порядковый номер для сортировки
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  fights    Fight[]
+  judges    MatJudge[]
+}
+
+// Промежуточная таблица для назначения судей на ковры
+model MatJudge {
+  id        String   @id @default(uuid())
+  matId     String
+  judgeId   String
+  role      String? // "главный судья", "боковой судья", "судья-секундант"
+  createdAt DateTime @default(now())
+  mat       Mat      @relation(fields: [matId], references: [id], onDelete: Cascade)
+  judge     Judge    @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+
+  @@unique([matId, judgeId])
+}
+
+// Модель сетки (bracket)
+model Bracket {
+  id               String         @id @default(uuid())
+  eventId          String
+  weightCategoryId String
+  bracketSize      Int // размер сетки: 8, 16, 32...
+  startTime        DateTime? // время начала первого боя в этой сетке
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  event            Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  weightCategory   WeightCategory @relation(fields: [weightCategoryId], references: [id])
+  fights           Fight[]
+
+  @@unique([eventId, weightCategoryId])
+}
+
+// Модель боя
+model Fight {
+  id                        String       @id @default(uuid())
+  bracketId                 String
+  matId                     String?
+  judgeId                   String? // один судья на бой (назначается из судей ковра)
+  round                     Int // номер раунда: 1, 2, 3...
+  position                  Int // позиция в раунде: 1, 2, 3, 4...
+  isFinal                   Boolean      @default(false) // флаг финального боя (титульный)
+  participant1Id            String?
+  participant2Id            String?
+  isBye                     Boolean      @default(false) // автоматический проход
+  scheduledTime             DateTime? // запланированное время начала
+  actualStartTime           DateTime? // фактическое время начала
+  actualEndTime             DateTime? // фактическое время окончания
+  // Очки и результаты (один судья на бой)
+  participant1Score         Int          @default(0) // очки участника 1
+  participant2Score         Int          @default(0) // очки участника 2
+  participant1Submission    Boolean      @default(false) // сабмишен участника 1
+  participant2Submission    Boolean      @default(false) // сабмишен участника 2
+  overtimePlayed            Boolean      @default(false) // был ли сыгран овертайм
+  overtimeParticipant1Score Int? // очки участника 1 после овертайма
+  overtimeParticipant2Score Int? // очки участника 2 после овертайма
+  judgeDecision             Boolean      @default(false) // было ли судейское решение
+  judgeDecisionWinnerId     String? // победитель по решению судей
+  judgeDecisionReason       String? // причина решения судей
+  winnerId                  String? // победитель (определяется системой)
+  status                    FightStatus  @default(SCHEDULED)
+  createdAt                 DateTime     @default(now())
+  updatedAt                 DateTime     @updatedAt
+  bracket                   Bracket      @relation(fields: [bracketId], references: [id], onDelete: Cascade)
+  mat                       Mat?         @relation(fields: [matId], references: [id])
+  judge                     Judge?       @relation(fields: [judgeId], references: [id])
+  participant1              Participant? @relation("FightParticipant1", fields: [participant1Id], references: [id])
+  participant2              Participant? @relation("FightParticipant2", fields: [participant2Id], references: [id])
+  winner                    Participant? @relation("FightWinner", fields: [winnerId], references: [id])
+
+  @@unique([bracketId, round, position])
+}
+
+// Удалена модель FightJudge - теперь один судья на бой, очки хранятся в Fight
