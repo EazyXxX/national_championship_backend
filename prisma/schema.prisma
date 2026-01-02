@@ -88,6 +88,7 @@ model EventRegistration {
   userId    String
   event     Event    @relation(fields: [eventId], references: [id])
   eventId   String
+  isPaid    Boolean  @default(false)
 
   @@unique([userId, eventId])
 }
@@ -123,6 +124,7 @@ model CompetitionRegistration {
   weightCategoryId String
   registrationDate DateTime           @default(now())
   status           RegistrationStatus @default(PENDING)
+  isPaid           Boolean            @default(false)
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
 

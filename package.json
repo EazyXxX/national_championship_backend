@@ -10,7 +10,8 @@
     "init": "docker compose up -d && ts-node-dev --respawn --transpile-only src/index.ts",
     "generate-schema": "prisma generate",
     "migrate": "prisma migrate dev",
-    "codegen": "graphql-codegen"
+    "codegen": "graphql-codegen",
+    "seed-brackets": "npx ts-node scripts/createMockEvent.ts"
   },
   "dependencies": {
     "@apollo/server": "^4.9.5",

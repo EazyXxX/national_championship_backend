@@ -1033,6 +1033,67 @@ export const resolvers = {
         throw new GraphQLError("Failed to unregister from event: " + (error as Error).message);
       }
     },
+    updateEventRegistration: async (
+      _parent,
+      { id, isPaid },
+      { prisma, user }: Context
+    ): Promise<any> => {
+      if (!user) {
+        throw new GraphQLError("Not authenticated");
+      }
+
+      try {
+        const registration = await prisma.eventRegistration.findUnique({
+          where: { id },
+          include: {
+            user: true,
+            event: {
+              include: {
+                createdBy: true,
+                registrations: true,
+                images: true,
+              }
+            }
+          }
+        });
+
+        if (!registration) {
+          throw new GraphQLError("Event registration not found");
+        }
+
+        // Проверяем, что пользователь может обновлять эту регистрацию (владелец или админ)
+        if (registration.userId !== user.id && !user.isAdmin && !user.isSuperAdmin) {
+          throw new GraphQLError("Forbidden");
+        }
+
+        const data: any = {};
+        if (isPaid !== undefined) {
+          data.isPaid = isPaid;
+        }
+
+        const updatedRegistration = await prisma.eventRegistration.update({
+          where: { id },
+          data,
+          include: {
+            user: true,
+            event: {
+              include: {
+                createdBy: true,
+                registrations: true,
+                images: true,
+              }
+            }
+          }
+        });
+
+        return updatedRegistration;
+      } catch (error) {
+        if (error instanceof GraphQLError) {
+          throw error;
+        }
+        throw new GraphQLError("Failed to update event registration");
+      }
+    },
     deleteEventRegistration: async (
       _parent,
       { id },
@@ -1118,11 +1179,12 @@ export const resolvers = {
         } 
       });
     },
-    updateCompetitionRegistration: async (_parent, { id, weightCategoryId, status }, { prisma, user }: Context) => {
+    updateCompetitionRegistration: async (_parent, { id, weightCategoryId, status, isPaid }, { prisma, user }: Context) => {
       if (!user || !(user.isAdmin || user.isSuperAdmin)) throw new GraphQLError("Forbidden");
       const data: any = {};
       if (weightCategoryId !== undefined) data.weightCategoryId = weightCategoryId;
       if (status !== undefined) data.status = status;
+      if (isPaid !== undefined) data.isPaid = isPaid;
       return prisma.competitionRegistration.update({ 
         where: { id }, 
         data, 

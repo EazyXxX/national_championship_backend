@@ -53,6 +53,7 @@ export const typeDefs = gql`
     updatedAt: DateTime!
     user: User!
     event: Event!
+    isPaid: Boolean!
   }
 
   type Participant {
@@ -80,6 +81,7 @@ export const typeDefs = gql`
     weightCategory: WeightCategory!
     registrationDate: DateTime!
     status: RegistrationStatus!
+    isPaid: Boolean!
     createdAt: DateTime!
     updatedAt: DateTime!
   }
@@ -297,6 +299,7 @@ export const typeDefs = gql`
     deleteEvent(id: ID!): Event!
     registerForEvent(eventId: ID!): EventRegistration!
     unregisterFromEvent(eventId: ID!): EventRegistration!
+    updateEventRegistration(id: ID!, isPaid: Boolean): EventRegistration!
     deleteEventRegistration(id: ID!): EventRegistration!
     
     # Participant mutations
@@ -343,6 +346,7 @@ export const typeDefs = gql`
       id: ID!
       weightCategoryId: ID
       status: RegistrationStatus
+      isPaid: Boolean
     ): CompetitionRegistration!
     unregisterFromCompetition(id: ID!): CompetitionRegistration!
     
