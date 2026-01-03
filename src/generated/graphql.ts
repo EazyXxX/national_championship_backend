@@ -176,6 +176,8 @@ export type Judge = {
   middleName?: Maybe<Scalars['String']['output']>;
   phone?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['DateTime']['output'];
+  user?: Maybe<User>;
+  userId?: Maybe<Scalars['ID']['output']>;
 };
 
 export type Mat = {
@@ -293,6 +295,7 @@ export type MutationCreateJudgeArgs = {
   lastName: Scalars['String']['input'];
   middleName?: InputMaybe<Scalars['String']['input']>;
   phone?: InputMaybe<Scalars['String']['input']>;
+  userId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
@@ -699,6 +702,7 @@ export type User = {
   id: Scalars['ID']['output'];
   idDoc?: Maybe<Scalars['String']['output']>;
   isAdmin?: Maybe<Scalars['Boolean']['output']>;
+  isJudge?: Maybe<Scalars['Boolean']['output']>;
   isSuperAdmin?: Maybe<Scalars['Boolean']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   organization?: Maybe<Scalars['String']['output']>;
@@ -810,7 +814,7 @@ export type ResolversTypes = {
   Gender: Gender;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
-  Judge: ResolverTypeWrapper<Omit<Judge, 'events' | 'fights' | 'mats'> & { events: Array<ResolversTypes['EventJudge']>, fights: Array<ResolversTypes['Fight']>, mats: Array<ResolversTypes['MatJudge']> }>;
+  Judge: ResolverTypeWrapper<Omit<Judge, 'events' | 'fights' | 'mats' | 'user'> & { events: Array<ResolversTypes['EventJudge']>, fights: Array<ResolversTypes['Fight']>, mats: Array<ResolversTypes['MatJudge']>, user?: Maybe<ResolversTypes['User']> }>;
   Mat: ResolverTypeWrapper<Omit<Mat, 'event' | 'fights' | 'judges'> & { event: ResolversTypes['Event'], fights: Array<ResolversTypes['Fight']>, judges: Array<ResolversTypes['MatJudge']> }>;
   MatJudge: ResolverTypeWrapper<Omit<MatJudge, 'judge' | 'mat'> & { judge: ResolversTypes['Judge'], mat: ResolversTypes['Mat'] }>;
   Mutation: ResolverTypeWrapper<{}>;
@@ -839,7 +843,7 @@ export type ResolversParentTypes = {
   Float: Scalars['Float']['output'];
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
-  Judge: Omit<Judge, 'events' | 'fights' | 'mats'> & { events: Array<ResolversParentTypes['EventJudge']>, fights: Array<ResolversParentTypes['Fight']>, mats: Array<ResolversParentTypes['MatJudge']> };
+  Judge: Omit<Judge, 'events' | 'fights' | 'mats' | 'user'> & { events: Array<ResolversParentTypes['EventJudge']>, fights: Array<ResolversParentTypes['Fight']>, mats: Array<ResolversParentTypes['MatJudge']>, user?: Maybe<ResolversParentTypes['User']> };
   Mat: Omit<Mat, 'event' | 'fights' | 'judges'> & { event: ResolversParentTypes['Event'], fights: Array<ResolversParentTypes['Fight']>, judges: Array<ResolversParentTypes['MatJudge']> };
   MatJudge: Omit<MatJudge, 'judge' | 'mat'> & { judge: ResolversParentTypes['Judge'], mat: ResolversParentTypes['Mat'] };
   Mutation: {};
@@ -997,6 +1001,8 @@ export type JudgeResolvers<ContextType = Context, ParentType extends ResolversPa
   middleName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   phone?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
+  userId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1127,6 +1133,7 @@ export type UserResolvers<ContextType = Context, ParentType extends ResolversPar
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   idDoc?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   isAdmin?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  isJudge?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   isSuperAdmin?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   organization?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;

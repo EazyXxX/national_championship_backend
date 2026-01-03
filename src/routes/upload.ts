@@ -1,9 +1,8 @@
 import express from 'express';
 import { uploadAvatar, uploadEventImage, uploadMultipleEventImages, uploadEventImageAny, getAvatarUrl, getEventImageUrl, uploadIdDoc, getIdDocUrl } from '../utils/upload';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../db';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // Загрузка аватарки пользователя
 router.post('/avatar', (req, res) => {

@@ -4,7 +4,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // ============================================
@@ -45,11 +44,13 @@ model User {
   gender        Gender? // пол пользователя
   dateOfBirth   DateTime? // дата рождения пользователя
   isSuperAdmin  Boolean             @default(false)
+  isAdmin       Boolean             @default(false)
+  isJudge       Boolean             @default(false) // является ли пользователь судьей
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
   events        Event[]
-  isAdmin       Boolean             @default(false)
   registrations EventRegistration[]
+  judge         Judge?              // связь с Judge (один к одному)
 }
 
 model Event {
@@ -172,11 +173,13 @@ model WeightCategory {
 // Модель судьи
 model Judge {
   id         String       @id @default(uuid())
+  userId     String?      @unique // связь с User (опционально, для обратной совместимости)
+  user       User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
   firstName  String
   lastName   String
   middleName String?
   phone      String?
-  email      String?
+  email      String?      // оставляем для обратной совместимости, но приоритет у userId
   isActive   Boolean      @default(true) // активен ли судья (можно деактивировать без удаления)
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt

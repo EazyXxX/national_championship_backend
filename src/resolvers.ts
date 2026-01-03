@@ -8,6 +8,7 @@ import { deleteAvatarFile, deleteIdDocFile } from "./utils/upload";
 import { BracketService } from "./services/bracketService";
 import { FightService } from "./services/fightService";
 import { BracketValidators } from "./utils/validators/bracketValidators";
+import { requireAuth, requireAdmin, requireSuperAdmin, requireJudge, requireAdminOrJudge, requireOwnerOrAdmin, requireJudgeOnMat } from "./utils/roles/roleGuard";
 
 export const resolvers = {
   Query: {
@@ -1232,12 +1233,38 @@ export const resolvers = {
       });
     },
     // Judges mutations
-    createJudge: async (_parent, { firstName, lastName, middleName, phone, email }, { prisma, user }: Context) => {
+    createJudge: async (_parent, { firstName, lastName, middleName, phone, email, userId }, { prisma, user }: Context) => {
       const validators = new BracketValidators(prisma);
       validators.requireAdmin(user);
+      
+      // Если передан userId, проверяем что пользователь существует и имеет isJudge = true
+      if (userId) {
+        const targetUser = await prisma.user.findUnique({ where: { id: userId } });
+        if (!targetUser) {
+          throw new GraphQLError('Пользователь не найден.');
+        }
+        if (!targetUser.isJudge) {
+          throw new GraphQLError('Пользователь не имеет прав судьи. Сначала установите isJudge = true для этого пользователя.');
+        }
+        // Проверяем, что у этого пользователя еще нет записи Judge
+        const existingJudge = await prisma.judge.findUnique({ where: { userId } });
+        if (existingJudge) {
+          throw new GraphQLError('У этого пользователя уже есть запись судьи.');
+        }
+      }
+      
       // Prisma проверит required поля
+      // Если userId передан, email не обязателен (берется из User)
+      // Если userId не передан, email желателен для обратной совместимости
       return prisma.judge.create({
-        data: { firstName, lastName, middleName, phone, email },
+        data: { 
+          firstName, 
+          lastName, 
+          middleName, 
+          phone, 
+          email: email || undefined,
+          userId: userId || undefined,
+        },
       });
     },
     updateJudge: async (_parent, { id, firstName, lastName, middleName, phone, email, isActive }, { prisma, user }: Context) => {
@@ -1484,21 +1511,7 @@ export const resolvers = {
       if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
       
       // Проверяем, что текущий пользователь является судьей, назначенным на ковер этого боя
-      const judge = await prisma.judge.findFirst({
-        where: {
-          email: user.email,
-          isActive: true,
-        },
-      });
-      
-      if (!judge) {
-        throw new GraphQLError('Вы не являетесь активным судьей.');
-      }
-      
-      const isJudgeOnMat = fight.mat.judges.some((mj) => mj.judgeId === judge.id);
-      if (!isJudgeOnMat) {
-        throw new GraphQLError('Вы не назначены на ковер этого боя.');
-      }
+      const { judgeId } = await requireJudgeOnMat(user, fight.mat.judges, prisma);
       
       // Устанавливаем judgeId при первом вводе очков (для истории)
       const updateData: any = {
@@ -1510,7 +1523,7 @@ export const resolvers = {
       
       // Если судья еще не назначен, назначаем того, кто первый ввел очки
       if (!fight.judgeId) {
-        updateData.judgeId = judge.id;
+        updateData.judgeId = judgeId;
       }
       
       // Обновляем очки напрямую в Fight
@@ -1550,21 +1563,7 @@ export const resolvers = {
       if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
       
       // Проверяем, что текущий пользователь является судьей, назначенным на ковер этого боя
-      const judge = await prisma.judge.findFirst({
-        where: {
-          email: user.email,
-          isActive: true,
-        },
-      });
-      
-      if (!judge) {
-        throw new GraphQLError('Вы не являетесь активным судьей.');
-      }
-      
-      const isJudgeOnMat = fight.mat.judges.some((mj) => mj.judgeId === judge.id);
-      if (!isJudgeOnMat) {
-        throw new GraphQLError('Вы не назначены на ковер этого боя.');
-      }
+      await requireJudgeOnMat(user, fight.mat.judges, prisma);
       
       return prisma.fight.update({
         where: { id: fightId },
@@ -1605,21 +1604,7 @@ export const resolvers = {
       if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
       
       // Проверяем, что текущий пользователь является судьей, назначенным на ковер этого боя
-      const judge = await prisma.judge.findFirst({
-        where: {
-          email: user.email,
-          isActive: true,
-        },
-      });
-      
-      if (!judge) {
-        throw new GraphQLError('Вы не являетесь активным судьей.');
-      }
-      
-      const isJudgeOnMat = fight.mat.judges.some((mj) => mj.judgeId === judge.id);
-      if (!isJudgeOnMat) {
-        throw new GraphQLError('Вы не назначены на ковер этого боя.');
-      }
+      await requireJudgeOnMat(user, fight.mat.judges, prisma);
       
       return prisma.fight.update({
         where: { id: fightId },
@@ -1660,21 +1645,7 @@ export const resolvers = {
       if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
       
       // Проверяем, что текущий пользователь является судьей, назначенным на ковер этого боя
-      const judge = await prisma.judge.findFirst({
-        where: {
-          email: user.email,
-          isActive: true,
-        },
-      });
-      
-      if (!judge) {
-        throw new GraphQLError('Вы не являетесь активным судьей.');
-      }
-      
-      const isJudgeOnMat = fight.mat.judges.some((mj) => mj.judgeId === judge.id);
-      if (!isJudgeOnMat) {
-        throw new GraphQLError('Вы не назначены на ковер этого боя.');
-      }
+      await requireJudgeOnMat(user, fight.mat.judges, prisma);
       
       return prisma.fight.update({
         where: { id: fightId },
@@ -1718,21 +1689,7 @@ export const resolvers = {
       if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
       
       // Проверяем, что текущий пользователь является судьей, назначенным на ковер этого боя
-      const judge = await prisma.judge.findFirst({
-        where: {
-          email: user.email,
-          isActive: true,
-        },
-      });
-      
-      if (!judge) {
-        throw new GraphQLError('Вы не являетесь активным судьей.');
-      }
-      
-      const isJudgeOnMat = fight.mat.judges.some((mj) => mj.judgeId === judge.id);
-      if (!isJudgeOnMat) {
-        throw new GraphQLError('Вы не назначены на ковер этого боя.');
-      }
+      await requireJudgeOnMat(user, fight.mat.judges, prisma);
       
       await validators.validateCompleteFight(id);
       const fightService = new FightService(prisma);
@@ -1847,6 +1804,14 @@ export const resolvers = {
         });
         return acc;
       }, [] as any[]); // Типизация: any[] чтобы не было TS ошибки, можно заменить на нужный тип
+    },
+  },
+  Judge: {
+    user: async (parent, _args, { prisma }) => {
+      if (!parent.userId) return null;
+      return prisma.user.findUnique({
+        where: { id: parent.userId },
+      });
     },
   },
 };

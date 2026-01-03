@@ -17,6 +17,7 @@ export const typeDefs = gql`
     events: [Event!]!
     isAdmin: Boolean
     isSuperAdmin: Boolean
+    isJudge: Boolean
     registrations: [EventRegistration!]!
   }
 
@@ -141,6 +142,7 @@ export const typeDefs = gql`
 
   type Judge {
     id: ID!
+    userId: ID
     firstName: String!
     lastName: String!
     middleName: String
@@ -152,6 +154,7 @@ export const typeDefs = gql`
     events: [EventJudge!]!
     mats: [MatJudge!]!
     fights: [Fight!]!
+    user: User
   }
 
   type EventJudge {
@@ -370,6 +373,7 @@ export const typeDefs = gql`
       middleName: String
       phone: String
       email: String
+      userId: ID
     ): Judge!
     updateJudge(
       id: ID!
