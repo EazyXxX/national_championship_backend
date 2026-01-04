@@ -257,6 +257,7 @@ export const typeDefs = gql`
     judges: [Judge!]!
     judge(id: ID!): Judge
     judgesByEvent(eventId: ID!): [Judge!]!
+    myJudgeEvents: [Event!]! # События, на которых текущий пользователь является активным судьей
     
     # Mats queries
     matsByEvent(eventId: ID!): [Mat!]!

@@ -270,9 +270,50 @@ export const resolvers = {
     },
     // Judges queries
     judges: async (_parent, _args, { prisma }: Context): Promise<any[]> => {
-      return prisma.judge.findMany({
-        orderBy: { lastName: 'asc' },
+      // Сначала находим всех пользователей с isJudge === true
+      const usersWithJudgeFlag = await prisma.user.findMany({
+        where: {
+          isJudge: true,
+        },
       });
+
+      // Для каждого пользователя с isJudge === true проверяем/создаем запись Judge
+      const judges = [];
+      for (const user of usersWithJudgeFlag) {
+        let judge = await prisma.judge.findUnique({
+          where: { userId: user.id },
+          include: { user: true },
+        });
+
+        // Если записи Judge нет, создаем её на основе данных пользователя
+        if (!judge) {
+          // Извлекаем имя из поля name пользователя (формат может быть разный)
+          const nameParts = user.name?.split(' ') || [];
+          const firstName = nameParts[0] || '';
+          const lastName = nameParts[1] || nameParts[0] || '';
+          const middleName = nameParts.length > 2 ? nameParts.slice(2).join(' ') : null;
+
+          judge = await prisma.judge.create({
+            data: {
+              userId: user.id,
+              firstName: firstName || 'Судья',
+              lastName: lastName || user.email.split('@')[0],
+              middleName: middleName,
+              email: user.email,
+              isActive: true,
+            },
+            include: { user: true },
+          });
+        } else if (!judge.isActive) {
+          // Если судья неактивен, пропускаем
+          continue;
+        }
+
+        judges.push(judge);
+      }
+
+      // Сортируем по фамилии
+      return judges.sort((a, b) => a.lastName.localeCompare(b.lastName));
     },
     judge: async (_parent, { id }, { prisma }: Context): Promise<any> => {
       return prisma.judge.findUnique({
@@ -293,6 +334,44 @@ export const resolvers = {
         include: { judge: true },
       });
       return eventJudges.map((ej) => ej.judge);
+    },
+    myJudgeEvents: async (_parent, _args, { prisma, user }: Context): Promise<any[]> => {
+      if (!user) {
+        throw new GraphQLError("Not authenticated");
+      }
+      requireJudge(user);
+
+      // Находим Judge по userId
+      const judge = await prisma.judge.findFirst({
+        where: {
+          userId: user.id,
+          isActive: true,
+        },
+      });
+
+      if (!judge) {
+        return []; // Если судья не найден, возвращаем пустой массив
+      }
+
+      // Получаем все EventJudge записи для этого судьи
+      const eventJudges = await prisma.eventJudge.findMany({
+        where: { judgeId: judge.id },
+        include: {
+          event: {
+            include: {
+              createdBy: true,
+              registrations: true,
+              images: true,
+            },
+          },
+        },
+      });
+
+      // Возвращаем только события
+      return eventJudges.map((ej) => ({
+        ...ej.event,
+        imageUrls: ej.event.images?.map((img: any) => img.imageUrl) || [],
+      }));
     },
     // Mats queries
     matsByEvent: async (_parent, { eventId }, { prisma }: Context): Promise<any[]> => {
