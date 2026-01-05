@@ -93,6 +93,10 @@ export async function requireJudgeOnMat(
 ): Promise<{ judgeId: string }> {
   requireJudge(user);
   
+  if (!matJudges || matJudges.length === 0) {
+    throw new GraphQLError('На ковер не назначены судьи.');
+  }
+  
   // Находим Judge по userId (прямая связь) или по email (для обратной совместимости)
   const judge = await prisma.judge.findFirst({
     where: {
@@ -107,9 +111,15 @@ export async function requireJudgeOnMat(
     throw new GraphQLError('Вы не являетесь активным судьей. Обратитесь к администратору для создания записи судьи.');
   }
   
-  const isJudgeOnMat = matJudges.some((mj) => mj.judgeId === judge.id);
+  // Проверяем, что судья назначен на ковер
+  // matJudges может быть массивом MatJudge объектов с полем judgeId
+  const isJudgeOnMat = matJudges.some((mj: any) => {
+    // Поддерживаем оба формата: { judgeId: "..." } и { judge: { id: "..." } }
+    return mj.judgeId === judge.id || mj.judge?.id === judge.id;
+  });
+  
   if (!isJudgeOnMat) {
-    throw new GraphQLError('Вы не назначены на ковер этого боя.');
+    throw new GraphQLError(`Вы не назначены на ковер этого боя. Ваш ID судьи: ${judge.id}, назначенные судьи: ${matJudges.map((mj: any) => mj.judgeId || mj.judge?.id).join(', ')}`);
   }
   
   return { judgeId: judge.id };

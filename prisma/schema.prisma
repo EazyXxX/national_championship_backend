@@ -25,6 +25,7 @@ enum RegistrationStatus {
 enum FightStatus {
   SCHEDULED // запланирован
   IN_PROGRESS // идет
+  PAUSED // на паузе
   COMPLETED // завершен
   CANCELLED // отменен
 }
@@ -257,6 +258,8 @@ model Fight {
   scheduledTime             DateTime? // запланированное время начала
   actualStartTime           DateTime? // фактическое время начала
   actualEndTime             DateTime? // фактическое время окончания
+  pausedAt                  DateTime? // время постановки на паузу
+  totalPausedDuration       Int       @default(0) // общая длительность пауз в секундах
   // Очки и результаты (один судья на бой)
   participant1Score         Int          @default(0) // очки участника 1
   participant2Score         Int          @default(0) // очки участника 2

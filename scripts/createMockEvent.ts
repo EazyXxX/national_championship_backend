@@ -1,9 +1,27 @@
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { Pool } from 'pg';
+import { config } from 'dotenv';
 
-const prisma = new PrismaClient();
+// Загружаем переменные окружения
+config();
+
+if (!process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL environment variable is not set');
+}
+
+// Используем адаптер для Prisma 7
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+const adapter = new PrismaPg(pool);
+
+const prisma = new PrismaClient({
+  adapter,
+});
 
 /**
- * Скрипт для создания мокового соревнования с судьями, участниками и регистрациями
+ * Скрипт для создания мокового соревнования с участниками и регистрациями
  * Запуск: npx ts-node scripts/createMockEvent.ts
  */
 async function createMockEvent() {
@@ -22,46 +40,7 @@ async function createMockEvent() {
     });
     console.log(`✅ Событие создано: ${event.title} (ID: ${event.id})`);
 
-    // 2. Создаем судей (10 судей)
-    const judgeNames = [
-      { firstName: 'Иван', lastName: 'Петров', middleName: 'Сергеевич' },
-      { firstName: 'Мария', lastName: 'Иванова', middleName: 'Александровна' },
-      { firstName: 'Алексей', lastName: 'Смирнов', middleName: 'Владимирович' },
-      { firstName: 'Елена', lastName: 'Козлова', middleName: 'Дмитриевна' },
-      { firstName: 'Дмитрий', lastName: 'Новиков', middleName: 'Игоревич' },
-      { firstName: 'Ольга', lastName: 'Морозова', middleName: 'Викторовна' },
-      { firstName: 'Сергей', lastName: 'Волков', middleName: 'Анатольевич' },
-      { firstName: 'Анна', lastName: 'Лебедева', middleName: 'Сергеевна' },
-      { firstName: 'Павел', lastName: 'Соколов', middleName: 'Николаевич' },
-      { firstName: 'Татьяна', lastName: 'Попова', middleName: 'Андреевна' },
-    ];
-
-    const judges = [];
-    for (const name of judgeNames) {
-      const judge = await prisma.judge.create({
-        data: {
-          ...name,
-          email: `${name.firstName.toLowerCase()}.${name.lastName.toLowerCase()}@judge.ru`,
-          phone: `+7${Math.floor(9000000000 + Math.random() * 999999999)}`,
-          isActive: true,
-        },
-      });
-      judges.push(judge);
-    }
-    console.log(`✅ Создано ${judges.length} судей`);
-
-    // 3. Назначаем судей на событие
-    for (const judge of judges) {
-      await prisma.eventJudge.create({
-        data: {
-          eventId: event.id,
-          judgeId: judge.id,
-        },
-      });
-    }
-    console.log(`✅ Судьи назначены на событие`);
-
-    // 4. Создаем ковры (3 ковра)
+    // 2. Создаем ковры (3 ковра)
     const mats = [];
     for (let i = 1; i <= 3; i++) {
       const mat = await prisma.mat.create({
@@ -75,23 +54,7 @@ async function createMockEvent() {
     }
     console.log(`✅ Создано ${mats.length} ковров`);
 
-    // 5. Назначаем судей на ковры (по 3 судьи на каждый ковер)
-    for (let i = 0; i < mats.length; i++) {
-      const mat = mats[i];
-      const matJudges = judges.slice(i * 3, (i + 1) * 3);
-      for (let j = 0; j < matJudges.length; j++) {
-        await prisma.matJudge.create({
-          data: {
-            matId: mat.id,
-            judgeId: matJudges[j].id,
-            role: j === 0 ? 'Главный судья' : 'Боковой судья',
-          },
-        });
-      }
-    }
-    console.log(`✅ Судьи назначены на ковры`);
-
-    // 6. Получаем возрастные группы и дисциплины
+    // 3. Получаем возрастные группы и дисциплины
     const ageGroups = await prisma.ageGroup.findMany();
     const disciplines = await prisma.discipline.findMany();
 
@@ -130,129 +93,136 @@ async function createMockEvent() {
       }
     }
 
-    // 7. Получаем существующие весовые категории или создаем новые
-    const existingCategories = await prisma.weightCategory.findMany();
-    const weightCategories = [...existingCategories];
-    const weights = [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
+    // 4. Выбираем самые популярные мужские категории (4-5 категорий)
+    // Популярные: юниоры 14-15 и 16-17 лет, веса 60-85 кг, Traditional Pankration
+    const traditionalDiscipline = disciplines.find(d => d.name === 'traditional') || disciplines[0];
+    const popularCategories = [];
     
-    let createdCount = 0;
-    for (const ageGroup of ageGroups) {
-      for (const discipline of disciplines) {
-        for (const gender of ['MALE', 'FEMALE'] as const) {
-          for (const weight of weights) {
-            const externalId = `cat_age_${ageGroup.minAge}_${ageGroup.maxAge}_${discipline.name}_${gender.toLowerCase()}_${weight}`;
-            
-            // Проверяем, существует ли уже такая категория
-            const exists = existingCategories.some(
-              (wc) =>
-                wc.ageGroupId === ageGroup.id &&
-                wc.disciplineId === discipline.id &&
-                wc.gender === gender &&
-                wc.weight === weight &&
-                wc.isOpen === false
-            );
+    // Ищем категории: 14-15 лет и 16-17 лет, веса 60, 65, 70, 75, 80 кг
+    const targetAgeGroups = ageGroups.filter(ag => 
+      (ag.minAge === 14 && ag.maxAge === 15) || 
+      (ag.minAge === 16 && ag.maxAge === 17)
+    );
+    const targetWeights = [60, 65, 70, 75, 80];
 
-            if (!exists) {
-              try {
-                const weightCategory = await prisma.weightCategory.create({
-                  data: {
-                    externalId,
-                    weight,
-                    isOpen: false,
-                    label: weight.toString(),
-                    gender,
-                    ageGroupId: ageGroup.id,
-                    disciplineId: discipline.id,
-                  },
-                });
-                weightCategories.push(weightCategory);
-                createdCount++;
-              } catch (error: any) {
-                // Игнорируем ошибки уникальности - категория уже существует
-                if (error.code !== 'P2002') {
-                  throw error;
-                }
-              }
-            }
-          }
+    for (const ageGroup of targetAgeGroups) {
+      for (const weight of targetWeights) {
+        let category = await prisma.weightCategory.findFirst({
+          where: {
+            ageGroupId: ageGroup.id,
+            disciplineId: traditionalDiscipline.id,
+            gender: 'MALE',
+            weight: weight,
+          },
+        });
+
+        if (!category) {
+          const externalId = `cat_age_${ageGroup.minAge}_${ageGroup.maxAge}_${traditionalDiscipline.name}_male_${weight}`;
+          category = await prisma.weightCategory.create({
+            data: {
+              externalId,
+              weight,
+              isOpen: false,
+              label: weight.toString(),
+              gender: 'MALE',
+              ageGroupId: ageGroup.id,
+              disciplineId: traditionalDiscipline.id,
+            },
+          });
         }
+        popularCategories.push(category);
       }
     }
-    console.log(`✅ Использовано ${weightCategories.length} весовых категорий (создано новых: ${createdCount})`);
 
-    // 8. Создаем участников (около 100)
-    const participants = [];
-    const firstNames = {
-      MALE: ['Александр', 'Дмитрий', 'Максим', 'Сергей', 'Андрей', 'Алексей', 'Артем', 'Иван', 'Кирилл', 'Михаил', 'Никита', 'Роман', 'Владимир', 'Павел', 'Егор'],
-      FEMALE: ['Анна', 'Мария', 'Елена', 'Ольга', 'Татьяна', 'Наталья', 'Ирина', 'Светлана', 'Екатерина', 'Юлия', 'Анастасия', 'Дарья', 'Виктория', 'Полина', 'София'],
-    };
-    const lastNames = ['Иванов', 'Петров', 'Смирнов', 'Козлов', 'Новиков', 'Морозов', 'Волков', 'Лебедев', 'Соколов', 'Попов', 'Васильев', 'Семенов', 'Голубев', 'Виноградов', 'Борисов'];
-    const organizations = ['Клуб "Боец"', 'Спортклуб "Панкратион"', 'Академия боевых искусств', 'Центр "Победа"', 'Клуб "Титан"', 'Спортшкола "Чемпион"', 'Клуб "Воин"'];
+    // Ограничиваем до 5 категорий (берем первые 5)
+    const selectedCategories = popularCategories.slice(0, 5);
+    console.log(`✅ Выбрано ${selectedCategories.length} популярных категорий`);
 
-    for (let i = 0; i < 100; i++) {
-      const gender = Math.random() > 0.5 ? 'MALE' : 'FEMALE';
-      const firstName = firstNames[gender][Math.floor(Math.random() * firstNames[gender].length)];
-      const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
-      const middleName = Math.random() > 0.7 ? 'Сергеевич' : null;
-      const age = 6 + Math.floor(Math.random() * 13); // 6-18 лет
-      const weight = 20 + Math.floor(Math.random() * 80); // 20-100 кг
-      const dateOfBirth = new Date();
-      dateOfBirth.setFullYear(dateOfBirth.getFullYear() - age);
+    // 5. Создаем участников с правильными мужскими именами и фамилиями
+    const maleFirstNames = [
+      'Александр', 'Дмитрий', 'Максим', 'Сергей', 'Андрей', 'Алексей', 'Артем', 
+      'Иван', 'Кирилл', 'Михаил', 'Никита', 'Роман', 'Владимир', 'Павел', 'Егор',
+      'Денис', 'Антон', 'Игорь', 'Олег', 'Юрий', 'Василий', 'Виктор', 'Григорий',
+      'Константин', 'Леонид', 'Николай', 'Станислав', 'Тимур', 'Федор', 'Ярослав'
+    ];
+    const maleLastNames = [
+      'Иванов', 'Петров', 'Смирнов', 'Козлов', 'Новиков', 'Морозов', 'Волков', 
+      'Лебедев', 'Соколов', 'Попов', 'Васильев', 'Семенов', 'Голубев', 'Виноградов', 
+      'Борисов', 'Орлов', 'Соловьев', 'Медведев', 'Федоров', 'Степанов', 'Николаев',
+      'Орлов', 'Андреев', 'Макаров', 'Некрасов', 'Захаров', 'Зайцев', 'Сорокин', 'Тихонов'
+    ];
+    const maleMiddleNames = [
+      'Александрович', 'Дмитриевич', 'Сергеевич', 'Андреевич', 'Алексеевич', 
+      'Иванович', 'Михайлович', 'Владимирович', 'Николаевич', 'Викторович',
+      'Олегович', 'Романович', 'Максимович', 'Артемович', 'Кириллович'
+    ];
+    const organizations = [
+      'Клуб "Боец"', 'Спортклуб "Панкратион"', 'Академия боевых искусств', 
+      'Центр "Победа"', 'Клуб "Титан"', 'Спортшкола "Чемпион"', 'Клуб "Воин"'
+    ];
 
-      const participant = await prisma.participant.create({
-        data: {
-          firstName,
-          lastName,
-          middleName,
-          dateOfBirth,
-          gender: gender as 'MALE' | 'FEMALE',
-          weight,
-          organization: organizations[Math.floor(Math.random() * organizations.length)],
-          email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}${i}@example.com`,
-          phone: `+7${Math.floor(9000000000 + Math.random() * 999999999)}`,
-        },
-      });
-      participants.push(participant);
-    }
-    console.log(`✅ Создано ${participants.length} участников`);
+    const participants: any[] = [];
+    let participantCounter = 0;
+    
+    // Создаем по 10-15 участников в каждой категории
+    for (const category of selectedCategories) {
+      const ageGroup = ageGroups.find(ag => ag.id === category.ageGroupId);
+      if (!ageGroup) continue;
 
-    // 9. Регистрируем участников на соревнование
-    let approvedCount = 0;
-    for (const participant of participants) {
-      // Находим подходящую весовую категорию
-      const age = new Date().getFullYear() - participant.dateOfBirth.getFullYear();
-      const suitableCategory = weightCategories.find((wc) => {
-        const ageGroup = ageGroups.find((ag) => ag.id === wc.ageGroupId);
-        if (!ageGroup) return false;
-        return (
-          age >= ageGroup.minAge &&
-          age <= ageGroup.maxAge &&
-          wc.gender === participant.gender &&
-          Math.abs(wc.weight - participant.weight) <= 5 // Примерное соответствие весу
-        );
-      });
+      const participantsCount = 10 + Math.floor(Math.random() * 6); // 10-15 участников
+      
+      for (let i = 0; i < participantsCount; i++) {
+        const firstName = maleFirstNames[Math.floor(Math.random() * maleFirstNames.length)];
+        const lastName = maleLastNames[Math.floor(Math.random() * maleLastNames.length)];
+        const middleName = maleMiddleNames[Math.floor(Math.random() * maleMiddleNames.length)];
+        
+        // Вычисляем возраст и дату рождения на основе возрастной группы
+        const age = ageGroup.minAge + Math.floor(Math.random() * (ageGroup.maxAge - ageGroup.minAge + 1));
+        const dateOfBirth = new Date();
+        dateOfBirth.setFullYear(dateOfBirth.getFullYear() - age);
+        
+        // Вес должен соответствовать категории (±2 кг)
+        const weight = category.weight - 2 + Math.floor(Math.random() * 5);
 
-      if (suitableCategory) {
-        const status = Math.random() > 0.2 ? 'APPROVED' : 'PENDING'; // 80% одобренных
+        const participant = await prisma.participant.create({
+          data: {
+            firstName,
+            lastName,
+            middleName,
+            dateOfBirth,
+            gender: 'MALE',
+            weight,
+            organization: organizations[Math.floor(Math.random() * organizations.length)],
+            email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}${participantCounter}@example.com`,
+            phone: `+7${Math.floor(9000000000 + Math.random() * 999999999)}`,
+          },
+        });
+        participants.push(participant);
+        participantCounter++;
+
+        // Регистрируем участника на соревнование (все одобренные)
         await prisma.competitionRegistration.create({
           data: {
             participantId: participant.id,
             eventId: event.id,
-            weightCategoryId: suitableCategory.id,
-            status: status as 'APPROVED' | 'PENDING',
+            weightCategoryId: category.id,
+            status: 'APPROVED',
           },
         });
-        if (status === 'APPROVED') approvedCount++;
       }
+      
+      console.log(`✅ Создано ${participantsCount} участников для категории ${ageGroup.name}, ${category.weight} кг`);
     }
-    console.log(`✅ Зарегистрировано ${approvedCount} одобренных участников`);
+
+    console.log(`✅ Всего создано ${participants.length} участников`);
+    console.log(`✅ Всего одобренных регистраций: ${participants.length}`);
 
     console.log('\n🎉 Моковое соревнование успешно создано!');
     console.log(`📋 ID события: ${event.id}`);
-    console.log(`👥 Судьи: ${judges.length}`);
     console.log(`🏟️  Ковры: ${mats.length}`);
     console.log(`🥊 Участники: ${participants.length}`);
-    console.log(`✅ Одобренных регистраций: ${approvedCount}`);
+    console.log(`📊 Категорий: ${selectedCategories.length}`);
+    console.log(`✅ Одобренных регистраций: ${participants.length}`);
 
   } catch (error) {
     console.error('❌ Ошибка при создании мокового соревнования:', error);
@@ -263,4 +233,3 @@ async function createMockEvent() {
 }
 
 createMockEvent();
-

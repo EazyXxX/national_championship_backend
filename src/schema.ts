@@ -136,6 +136,7 @@ export const typeDefs = gql`
   enum FightStatus {
     SCHEDULED
     IN_PROGRESS
+    PAUSED
     COMPLETED
     CANCELLED
   }
@@ -208,6 +209,8 @@ export const typeDefs = gql`
     scheduledTime: DateTime
     actualStartTime: DateTime
     actualEndTime: DateTime
+    pausedAt: DateTime
+    totalPausedDuration: Int
     # Очки и результаты (один судья на бой)
     participant1Score: Int!
     participant2Score: Int!
@@ -261,6 +264,7 @@ export const typeDefs = gql`
     
     # Mats queries
     matsByEvent(eventId: ID!): [Mat!]!
+    myMatsByEvent(eventId: ID!): [Mat!]! # Ковры, на которые назначен текущий судья
     mat(id: ID!): Mat
     
     # Brackets queries
@@ -421,5 +425,7 @@ export const typeDefs = gql`
       reason: String!
     ): Fight!
     completeFight(id: ID!): Fight!
+    pauseFight(id: ID!): Fight!
+    resumeFight(id: ID!): Fight!
   }
 `;

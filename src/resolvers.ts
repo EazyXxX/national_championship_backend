@@ -385,6 +385,68 @@ export const resolvers = {
         },
       });
     },
+    myMatsByEvent: async (_parent, { eventId }, { prisma, user }: Context): Promise<any[]> => {
+      if (!user) {
+        throw new GraphQLError("Not authenticated");
+      }
+      requireJudge(user);
+
+      // Находим Judge по userId
+      const judge = await prisma.judge.findFirst({
+        where: {
+          userId: user.id,
+          isActive: true,
+        },
+      });
+
+      if (!judge) {
+        return []; // Если судья не найден, возвращаем пустой массив
+      }
+
+      // Получаем все MatJudge записи для этого судьи на данном событии
+      const matJudges = await prisma.matJudge.findMany({
+        where: {
+          judgeId: judge.id,
+          mat: {
+            eventId: eventId,
+          },
+        },
+        include: {
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+              fights: {
+                include: {
+                  participant1: true,
+                  participant2: true,
+                  winner: true,
+                  bracket: {
+                    include: {
+                      weightCategory: {
+                        include: {
+                          ageGroup: true,
+                          discipline: true,
+                        },
+                      },
+                    },
+                  },
+                },
+                orderBy: [
+                  { scheduledTime: 'asc' },
+                  { round: 'asc' },
+                  { position: 'asc' },
+                ],
+              },
+            },
+          },
+        },
+      });
+
+      // Возвращаем только ковры
+      return matJudges.map((mj) => mj.mat);
+    },
     mat: async (_parent, { id }, { prisma }: Context): Promise<any> => {
       return prisma.mat.findUnique({
         where: { id },
@@ -496,9 +558,7 @@ export const resolvers = {
           participant2: true,
           winner: true,
           mat: true,
-          judgeScores: {
-            include: { judge: true },
-          },
+          judge: true,
         },
         orderBy: [
           { round: 'asc' },
@@ -531,9 +591,7 @@ export const resolvers = {
               },
             },
           },
-          judgeScores: {
-            include: { judge: true },
-          },
+          judge: true,
         },
       });
     },
@@ -581,9 +639,7 @@ export const resolvers = {
               },
             },
           },
-          judgeScores: {
-            include: { judge: true },
-          },
+          judge: true,
         },
         orderBy: [
           { scheduledTime: 'asc' },
@@ -1775,6 +1831,100 @@ export const resolvers = {
       await fightService.completeFight(id);
       return prisma.fight.findUnique({
         where: { id },
+        include: {
+          participant1: true,
+          participant2: true,
+          winner: true,
+          bracket: true,
+          mat: true,
+          judge: true,
+        },
+      });
+    },
+    pauseFight: async (_parent, { id }, { prisma, user }: Context) => {
+      if (!user) throw new GraphQLError("Not authenticated");
+      
+      const fight = await prisma.fight.findUnique({
+        where: { id },
+        include: {
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+            },
+          },
+        },
+      });
+
+      if (!fight) throw new GraphQLError("Бой не найден.");
+      if (fight.status !== 'IN_PROGRESS') {
+        throw new GraphQLError("Бой можно поставить на паузу только во время боя.");
+      }
+      if (!fight.mat) throw new GraphQLError("На бой не назначен ковер.");
+      if (!fight.mat.judges || fight.mat.judges.length === 0) {
+        throw new GraphQLError("На ковер этого боя не назначены судьи.");
+      }
+      
+      await requireJudgeOnMat(user, fight.mat.judges, prisma);
+
+      return prisma.fight.update({
+        where: { id },
+        data: {
+          status: 'PAUSED',
+          pausedAt: new Date(),
+        },
+        include: {
+          participant1: true,
+          participant2: true,
+          winner: true,
+          bracket: true,
+          mat: true,
+          judge: true,
+        },
+      });
+    },
+    resumeFight: async (_parent, { id }, { prisma, user }: Context) => {
+      if (!user) throw new GraphQLError("Not authenticated");
+      
+      const fight = await prisma.fight.findUnique({
+        where: { id },
+        include: {
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+            },
+          },
+        },
+      });
+
+      if (!fight) throw new GraphQLError("Бой не найден.");
+      if (fight.status !== 'PAUSED') {
+        throw new GraphQLError("Бой можно возобновить только если он на паузе.");
+      }
+      if (!fight.mat) throw new GraphQLError("На бой не назначен ковер.");
+      if (!fight.mat.judges || fight.mat.judges.length === 0) {
+        throw new GraphQLError("На ковер этого боя не назначены судьи.");
+      }
+      if (!fight.pausedAt) {
+        throw new GraphQLError("Не удалось определить время начала паузы.");
+      }
+      
+      await requireJudgeOnMat(user, fight.mat.judges, prisma);
+
+      // Вычисляем длительность паузы и добавляем к общей длительности
+      const pauseDuration = Math.floor((Date.now() - new Date(fight.pausedAt).getTime()) / 1000);
+      const newTotalPausedDuration = (fight.totalPausedDuration || 0) + pauseDuration;
+
+      return prisma.fight.update({
+        where: { id },
+        data: {
+          status: 'IN_PROGRESS',
+          pausedAt: null,
+          totalPausedDuration: newTotalPausedDuration,
+        },
         include: {
           participant1: true,
           participant2: true,
