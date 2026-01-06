@@ -850,6 +850,52 @@ export const resolvers = {
         throw new GraphQLError("Failed to update event: " + (error as Error).message);
       }
     },
+    endEvent: async (
+      _parent,
+      { id },
+      { prisma, user }: Context
+    ): Promise<any> => {
+      if (!user) {
+        throw new GraphQLError("Not authenticated");
+      }
+
+      try {
+        const event = await prisma.event.findUnique({
+          where: { id },
+          include: {
+            createdBy: true,
+            registrations: true,
+            images: true,
+          },
+        });
+
+        if (!event) {
+          throw new GraphQLError("Event not found");
+        }
+
+        // Проверяем права: только владелец или админ может завершить соревнование
+        if (event.userId !== user.id && !user.isAdmin && !user.isSuperAdmin) {
+          throw new GraphQLError("You can only end your own events or must be an admin");
+        }
+
+        const updatedEvent = await prisma.event.update({
+          where: { id },
+          data: { isOver: true },
+          include: {
+            createdBy: true,
+            registrations: true,
+            images: true,
+          },
+        });
+
+        return updatedEvent;
+      } catch (error) {
+        if (error instanceof GraphQLError) {
+          throw error;
+        }
+        throw new GraphQLError("Failed to end event: " + (error as Error).message);
+      }
+    },
     updateAvatar: async (
       _parent,
       { avatar },

@@ -30,6 +30,7 @@ export const typeDefs = gql`
     imageUrl: String
     images: [EventImage!]!
     imageUrls: [String!]!
+    isOver: Boolean!
     createdAt: DateTime!
     updatedAt: DateTime!
     createdBy: User!
@@ -299,6 +300,7 @@ export const typeDefs = gql`
       imageUrl: String
       imageUrls: [String!]
     ): Event!
+    endEvent(id: ID!): Event!
     updateAvatar(avatar: String!): User!
     updateIdDoc(idDoc: String!): User!
     deleteUserIdDoc: User!
