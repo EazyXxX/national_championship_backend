@@ -277,7 +277,7 @@ export const resolvers = {
         },
       });
 
-      // Для каждого пользователя с isJudge === true проверяем/создаем запись Judge
+      // Для каждого пользователя с isJudge === true проверяем наличие записи Judge
       const judges = [];
       for (const user of usersWithJudgeFlag) {
         let judge = await prisma.judge.findUnique({

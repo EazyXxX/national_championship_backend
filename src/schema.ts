@@ -316,7 +316,7 @@ export const typeDefs = gql`
     createParticipant(
       firstName: String!
       lastName: String!
-      middleName: String
+      middleName: String!
       dateOfBirth: DateTime!
       gender: Gender!
       weight: Float!
