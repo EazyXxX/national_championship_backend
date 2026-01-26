@@ -1,5 +1,5 @@
-import { User as PrismaUser } from '@prisma/client';
 import { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
+import { User as PrismaUser } from '@prisma/client';
 import { Context } from '../context';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -84,7 +84,6 @@ export type Event = {
   imageUrl?: Maybe<Scalars['String']['output']>;
   imageUrls: Array<Scalars['String']['output']>;
   images: Array<EventImage>;
-  isOver: Scalars['Boolean']['output'];
   judges: Array<EventJudge>;
   location: Scalars['String']['output'];
   mats: Array<Mat>;
@@ -143,12 +142,10 @@ export type Fight = {
   participant2?: Maybe<Participant>;
   participant2Score: Scalars['Int']['output'];
   participant2Submission: Scalars['Boolean']['output'];
-  pausedAt?: Maybe<Scalars['DateTime']['output']>;
   position: Scalars['Int']['output'];
   round: Scalars['Int']['output'];
   scheduledTime?: Maybe<Scalars['DateTime']['output']>;
   status: FightStatus;
-  totalPausedDuration?: Maybe<Scalars['Int']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   winner?: Maybe<Participant>;
 };
@@ -157,7 +154,6 @@ export enum FightStatus {
   Cancelled = 'CANCELLED',
   Completed = 'COMPLETED',
   InProgress = 'IN_PROGRESS',
-  Paused = 'PAUSED',
   Scheduled = 'SCHEDULED'
 }
 
@@ -225,14 +221,11 @@ export type Mutation = {
   deleteParticipant: Participant;
   deleteUserAvatar: User;
   deleteUserIdDoc: User;
-  endEvent: Event;
   generateBracketsForEvent: Array<Bracket>;
-  pauseFight: Fight;
   registerForCompetition: CompetitionRegistration;
   registerForEvent: EventRegistration;
   removeJudgeFromEvent: EventJudge;
   removeJudgeFromMat: MatJudge;
-  resumeFight: Fight;
   signin: AuthPayload;
   signup: AuthPayload;
   startFight: Fight;
@@ -321,7 +314,7 @@ export type MutationCreateParticipantArgs = {
   gender: Gender;
   lastName: Scalars['String']['input'];
   medicalInfo?: InputMaybe<Scalars['String']['input']>;
-  middleName: Scalars['String']['input'];
+  middleName?: InputMaybe<Scalars['String']['input']>;
   organization?: InputMaybe<Scalars['String']['input']>;
   phone?: InputMaybe<Scalars['String']['input']>;
   weight: Scalars['Float']['input'];
@@ -369,18 +362,8 @@ export type MutationDeleteParticipantArgs = {
 };
 
 
-export type MutationEndEventArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationGenerateBracketsForEventArgs = {
   eventId: Scalars['ID']['input'];
-};
-
-
-export type MutationPauseFightArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -405,11 +388,6 @@ export type MutationRemoveJudgeFromEventArgs = {
 export type MutationRemoveJudgeFromMatArgs = {
   judgeId: Scalars['ID']['input'];
   matId: Scalars['ID']['input'];
-};
-
-
-export type MutationResumeFightArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -592,8 +570,6 @@ export type Query = {
   mat?: Maybe<Mat>;
   matsByEvent: Array<Mat>;
   me?: Maybe<User>;
-  myJudgeEvents: Array<Event>;
-  myMatsByEvent: Array<Mat>;
   myRegistrations: Array<EventRegistration>;
   nextFightByMat?: Maybe<Fight>;
   participant?: Maybe<Participant>;
@@ -684,11 +660,6 @@ export type QueryMatsByEventArgs = {
 };
 
 
-export type QueryMyMatsByEventArgs = {
-  eventId: Scalars['ID']['input'];
-};
-
-
 export type QueryNextFightByMatArgs = {
   matId: Scalars['ID']['input'];
 };
@@ -755,12 +726,15 @@ export type WeightCategory = {
   weight: Scalars['Int']['output'];
 };
 
-export type WithIndex<TObject> = TObject & Record<string, any>;
-export type ResolversObject<TObject> = WithIndex<TObject>;
+
 
 export type ResolverTypeWrapper<T> = Promise<T> | T;
 
-export type Resolver<TResult, TParent = {}, TContext = {}, TArgs = {}> = ResolverFn<TResult, TParent, TContext, TArgs>;
+
+export type ResolverWithResolve<TResult, TParent, TContext, TArgs> = {
+  resolve: ResolverFn<TResult, TParent, TContext, TArgs>;
+};
+export type Resolver<TResult, TParent = {}, TContext = {}, TArgs = {}> = ResolverFn<TResult, TParent, TContext, TArgs> | ResolverWithResolve<TResult, TParent, TContext, TArgs>;
 
 export type ResolverFn<TResult, TParent, TContext, TArgs> = (
   parent: TParent,
@@ -822,7 +796,7 @@ export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs
 
 
 /** Mapping between all available schema types and the resolvers types */
-export type ResolversTypes = ResolversObject<{
+export type ResolversTypes = {
   AgeGroup: ResolverTypeWrapper<Omit<AgeGroup, 'weightCategories'> & { weightCategories: Array<ResolversTypes['WeightCategory']> }>;
   AuthPayload: ResolverTypeWrapper<Omit<AuthPayload, 'user'> & { user: ResolversTypes['User'] }>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
@@ -848,12 +822,12 @@ export type ResolversTypes = ResolversObject<{
   Query: ResolverTypeWrapper<{}>;
   RegistrationStatus: RegistrationStatus;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
-  User: ResolverTypeWrapper<Omit<PrismaUser, "events" | "registrations">>;
+  User: ResolverTypeWrapper<PrismaUser>;
   WeightCategory: ResolverTypeWrapper<Omit<WeightCategory, 'ageGroup' | 'brackets' | 'competitionRegistrations' | 'discipline'> & { ageGroup: ResolversTypes['AgeGroup'], brackets: Array<ResolversTypes['Bracket']>, competitionRegistrations: Array<ResolversTypes['CompetitionRegistration']>, discipline: ResolversTypes['Discipline'] }>;
-}>;
+};
 
 /** Mapping between all available schema types and the resolvers parents */
-export type ResolversParentTypes = ResolversObject<{
+export type ResolversParentTypes = {
   AgeGroup: Omit<AgeGroup, 'weightCategories'> & { weightCategories: Array<ResolversParentTypes['WeightCategory']> };
   AuthPayload: Omit<AuthPayload, 'user'> & { user: ResolversParentTypes['User'] };
   Boolean: Scalars['Boolean']['output'];
@@ -876,11 +850,11 @@ export type ResolversParentTypes = ResolversObject<{
   Participant: Omit<Participant, 'registrations'> & { registrations: Array<ResolversParentTypes['CompetitionRegistration']> };
   Query: {};
   String: Scalars['String']['output'];
-  User: Omit<PrismaUser, "events" | "registrations">;
+  User: PrismaUser;
   WeightCategory: Omit<WeightCategory, 'ageGroup' | 'brackets' | 'competitionRegistrations' | 'discipline'> & { ageGroup: ResolversParentTypes['AgeGroup'], brackets: Array<ResolversParentTypes['Bracket']>, competitionRegistrations: Array<ResolversParentTypes['CompetitionRegistration']>, discipline: ResolversParentTypes['Discipline'] };
-}>;
+};
 
-export type AgeGroupResolvers<ContextType = Context, ParentType extends ResolversParentTypes['AgeGroup'] = ResolversParentTypes['AgeGroup']> = ResolversObject<{
+export type AgeGroupResolvers<ContextType = Context, ParentType extends ResolversParentTypes['AgeGroup'] = ResolversParentTypes['AgeGroup']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   maxAge?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
@@ -889,15 +863,15 @@ export type AgeGroupResolvers<ContextType = Context, ParentType extends Resolver
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   weightCategories?: Resolver<Array<ResolversTypes['WeightCategory']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type AuthPayloadResolvers<ContextType = Context, ParentType extends ResolversParentTypes['AuthPayload'] = ResolversParentTypes['AuthPayload']> = ResolversObject<{
+export type AuthPayloadResolvers<ContextType = Context, ParentType extends ResolversParentTypes['AuthPayload'] = ResolversParentTypes['AuthPayload']> = {
   token?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   user?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type BracketResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Bracket'] = ResolversParentTypes['Bracket']> = ResolversObject<{
+export type BracketResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Bracket'] = ResolversParentTypes['Bracket']> = {
   bracketSize?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   event?: Resolver<ResolversTypes['Event'], ParentType, ContextType>;
@@ -907,9 +881,9 @@ export type BracketResolvers<ContextType = Context, ParentType extends Resolvers
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   weightCategory?: Resolver<ResolversTypes['WeightCategory'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type CompetitionRegistrationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['CompetitionRegistration'] = ResolversParentTypes['CompetitionRegistration']> = ResolversObject<{
+export type CompetitionRegistrationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['CompetitionRegistration'] = ResolversParentTypes['CompetitionRegistration']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   event?: Resolver<ResolversTypes['Event'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -920,13 +894,13 @@ export type CompetitionRegistrationResolvers<ContextType = Context, ParentType e
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   weightCategory?: Resolver<ResolversTypes['WeightCategory'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
 export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
   name: 'DateTime';
 }
 
-export type DisciplineResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Discipline'] = ResolversParentTypes['Discipline']> = ResolversObject<{
+export type DisciplineResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Discipline'] = ResolversParentTypes['Discipline']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -934,9 +908,9 @@ export type DisciplineResolvers<ContextType = Context, ParentType extends Resolv
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   weightCategories?: Resolver<Array<ResolversTypes['WeightCategory']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type EventResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Event'] = ResolversParentTypes['Event']> = ResolversObject<{
+export type EventResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Event'] = ResolversParentTypes['Event']> = {
   brackets?: Resolver<Array<ResolversTypes['Bracket']>, ParentType, ContextType>;
   competitionRegistrations?: Resolver<Array<ResolversTypes['CompetitionRegistration']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
@@ -947,7 +921,6 @@ export type EventResolvers<ContextType = Context, ParentType extends ResolversPa
   imageUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   imageUrls?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   images?: Resolver<Array<ResolversTypes['EventImage']>, ParentType, ContextType>;
-  isOver?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   judges?: Resolver<Array<ResolversTypes['EventJudge']>, ParentType, ContextType>;
   location?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   mats?: Resolver<Array<ResolversTypes['Mat']>, ParentType, ContextType>;
@@ -955,26 +928,26 @@ export type EventResolvers<ContextType = Context, ParentType extends ResolversPa
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type EventImageResolvers<ContextType = Context, ParentType extends ResolversParentTypes['EventImage'] = ResolversParentTypes['EventImage']> = ResolversObject<{
+export type EventImageResolvers<ContextType = Context, ParentType extends ResolversParentTypes['EventImage'] = ResolversParentTypes['EventImage']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   event?: Resolver<ResolversTypes['Event'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   imageUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type EventJudgeResolvers<ContextType = Context, ParentType extends ResolversParentTypes['EventJudge'] = ResolversParentTypes['EventJudge']> = ResolversObject<{
+export type EventJudgeResolvers<ContextType = Context, ParentType extends ResolversParentTypes['EventJudge'] = ResolversParentTypes['EventJudge']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   event?: Resolver<ResolversTypes['Event'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   judge?: Resolver<ResolversTypes['Judge'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type EventRegistrationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['EventRegistration'] = ResolversParentTypes['EventRegistration']> = ResolversObject<{
+export type EventRegistrationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['EventRegistration'] = ResolversParentTypes['EventRegistration']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   event?: Resolver<ResolversTypes['Event'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -982,9 +955,9 @@ export type EventRegistrationResolvers<ContextType = Context, ParentType extends
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   user?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type FightResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Fight'] = ResolversParentTypes['Fight']> = ResolversObject<{
+export type FightResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Fight'] = ResolversParentTypes['Fight']> = {
   actualEndTime?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   actualStartTime?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   bracket?: Resolver<ResolversTypes['Bracket'], ParentType, ContextType>;
@@ -1006,18 +979,16 @@ export type FightResolvers<ContextType = Context, ParentType extends ResolversPa
   participant2?: Resolver<Maybe<ResolversTypes['Participant']>, ParentType, ContextType>;
   participant2Score?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   participant2Submission?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  pausedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   position?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   round?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   scheduledTime?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['FightStatus'], ParentType, ContextType>;
-  totalPausedDuration?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   winner?: Resolver<Maybe<ResolversTypes['Participant']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type JudgeResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Judge'] = ResolversParentTypes['Judge']> = ResolversObject<{
+export type JudgeResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Judge'] = ResolversParentTypes['Judge']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   email?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   events?: Resolver<Array<ResolversTypes['EventJudge']>, ParentType, ContextType>;
@@ -1033,9 +1004,9 @@ export type JudgeResolvers<ContextType = Context, ParentType extends ResolversPa
   user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   userId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type MatResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mat'] = ResolversParentTypes['Mat']> = ResolversObject<{
+export type MatResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mat'] = ResolversParentTypes['Mat']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   event?: Resolver<ResolversTypes['Event'], ParentType, ContextType>;
   fights?: Resolver<Array<ResolversTypes['Fight']>, ParentType, ContextType>;
@@ -1045,18 +1016,18 @@ export type MatResolvers<ContextType = Context, ParentType extends ResolversPare
   number?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type MatJudgeResolvers<ContextType = Context, ParentType extends ResolversParentTypes['MatJudge'] = ResolversParentTypes['MatJudge']> = ResolversObject<{
+export type MatJudgeResolvers<ContextType = Context, ParentType extends ResolversParentTypes['MatJudge'] = ResolversParentTypes['MatJudge']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   judge?: Resolver<ResolversTypes['Judge'], ParentType, ContextType>;
   mat?: Resolver<ResolversTypes['Mat'], ParentType, ContextType>;
   role?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type MutationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = ResolversObject<{
+export type MutationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   assignJudgeToEvent?: Resolver<ResolversTypes['EventJudge'], ParentType, ContextType, RequireFields<MutationAssignJudgeToEventArgs, 'eventId' | 'judgeId'>>;
   assignJudgeToMat?: Resolver<ResolversTypes['MatJudge'], ParentType, ContextType, RequireFields<MutationAssignJudgeToMatArgs, 'judgeId' | 'matId'>>;
   completeFight?: Resolver<ResolversTypes['Fight'], ParentType, ContextType, RequireFields<MutationCompleteFightArgs, 'id'>>;
@@ -1065,7 +1036,7 @@ export type MutationResolvers<ContextType = Context, ParentType extends Resolver
   createEvent?: Resolver<ResolversTypes['Event'], ParentType, ContextType, RequireFields<MutationCreateEventArgs, 'date' | 'description' | 'location' | 'title'>>;
   createJudge?: Resolver<ResolversTypes['Judge'], ParentType, ContextType, RequireFields<MutationCreateJudgeArgs, 'firstName' | 'lastName'>>;
   createMat?: Resolver<ResolversTypes['Mat'], ParentType, ContextType, RequireFields<MutationCreateMatArgs, 'eventId' | 'name' | 'number'>>;
-  createParticipant?: Resolver<ResolversTypes['Participant'], ParentType, ContextType, RequireFields<MutationCreateParticipantArgs, 'dateOfBirth' | 'firstName' | 'gender' | 'lastName' | 'middleName' | 'weight'>>;
+  createParticipant?: Resolver<ResolversTypes['Participant'], ParentType, ContextType, RequireFields<MutationCreateParticipantArgs, 'dateOfBirth' | 'firstName' | 'gender' | 'lastName' | 'weight'>>;
   createWeightCategory?: Resolver<ResolversTypes['WeightCategory'], ParentType, ContextType, RequireFields<MutationCreateWeightCategoryArgs, 'ageGroupId' | 'disciplineId' | 'externalId' | 'gender' | 'isOpen' | 'label' | 'weight'>>;
   deleteBracket?: Resolver<ResolversTypes['Bracket'], ParentType, ContextType, RequireFields<MutationDeleteBracketArgs, 'id'>>;
   deleteEvent?: Resolver<ResolversTypes['Event'], ParentType, ContextType, RequireFields<MutationDeleteEventArgs, 'id'>>;
@@ -1075,14 +1046,11 @@ export type MutationResolvers<ContextType = Context, ParentType extends Resolver
   deleteParticipant?: Resolver<ResolversTypes['Participant'], ParentType, ContextType, RequireFields<MutationDeleteParticipantArgs, 'id'>>;
   deleteUserAvatar?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   deleteUserIdDoc?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
-  endEvent?: Resolver<ResolversTypes['Event'], ParentType, ContextType, RequireFields<MutationEndEventArgs, 'id'>>;
   generateBracketsForEvent?: Resolver<Array<ResolversTypes['Bracket']>, ParentType, ContextType, RequireFields<MutationGenerateBracketsForEventArgs, 'eventId'>>;
-  pauseFight?: Resolver<ResolversTypes['Fight'], ParentType, ContextType, RequireFields<MutationPauseFightArgs, 'id'>>;
   registerForCompetition?: Resolver<ResolversTypes['CompetitionRegistration'], ParentType, ContextType, RequireFields<MutationRegisterForCompetitionArgs, 'eventId' | 'participantId' | 'weightCategoryId'>>;
   registerForEvent?: Resolver<ResolversTypes['EventRegistration'], ParentType, ContextType, RequireFields<MutationRegisterForEventArgs, 'eventId'>>;
   removeJudgeFromEvent?: Resolver<ResolversTypes['EventJudge'], ParentType, ContextType, RequireFields<MutationRemoveJudgeFromEventArgs, 'eventId' | 'judgeId'>>;
   removeJudgeFromMat?: Resolver<ResolversTypes['MatJudge'], ParentType, ContextType, RequireFields<MutationRemoveJudgeFromMatArgs, 'judgeId' | 'matId'>>;
-  resumeFight?: Resolver<ResolversTypes['Fight'], ParentType, ContextType, RequireFields<MutationResumeFightArgs, 'id'>>;
   signin?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationSigninArgs, 'email' | 'password'>>;
   signup?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationSignupArgs, 'email' | 'password'>>;
   startFight?: Resolver<ResolversTypes['Fight'], ParentType, ContextType, RequireFields<MutationStartFightArgs, 'id'>>;
@@ -1102,9 +1070,9 @@ export type MutationResolvers<ContextType = Context, ParentType extends Resolver
   updateOvertimeScores?: Resolver<ResolversTypes['Fight'], ParentType, ContextType, RequireFields<MutationUpdateOvertimeScoresArgs, 'fightId'>>;
   updateParticipant?: Resolver<ResolversTypes['Participant'], ParentType, ContextType, RequireFields<MutationUpdateParticipantArgs, 'id'>>;
   updateUserProfile?: Resolver<ResolversTypes['User'], ParentType, ContextType, Partial<MutationUpdateUserProfileArgs>>;
-}>;
+};
 
-export type ParticipantResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Participant'] = ResolversParentTypes['Participant']> = ResolversObject<{
+export type ParticipantResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Participant'] = ResolversParentTypes['Participant']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   dateOfBirth?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   email?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -1121,9 +1089,9 @@ export type ParticipantResolvers<ContextType = Context, ParentType extends Resol
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   weight?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type QueryResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = ResolversObject<{
+export type QueryResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
   ageGroups?: Resolver<Array<ResolversTypes['AgeGroup']>, ParentType, ContextType>;
   bracket?: Resolver<Maybe<ResolversTypes['Bracket']>, ParentType, ContextType, RequireFields<QueryBracketArgs, 'id'>>;
   bracketByCategory?: Resolver<Maybe<ResolversTypes['Bracket']>, ParentType, ContextType, RequireFields<QueryBracketByCategoryArgs, 'eventId' | 'weightCategoryId'>>;
@@ -1145,8 +1113,6 @@ export type QueryResolvers<ContextType = Context, ParentType extends ResolversPa
   mat?: Resolver<Maybe<ResolversTypes['Mat']>, ParentType, ContextType, RequireFields<QueryMatArgs, 'id'>>;
   matsByEvent?: Resolver<Array<ResolversTypes['Mat']>, ParentType, ContextType, RequireFields<QueryMatsByEventArgs, 'eventId'>>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
-  myJudgeEvents?: Resolver<Array<ResolversTypes['Event']>, ParentType, ContextType>;
-  myMatsByEvent?: Resolver<Array<ResolversTypes['Mat']>, ParentType, ContextType, RequireFields<QueryMyMatsByEventArgs, 'eventId'>>;
   myRegistrations?: Resolver<Array<ResolversTypes['EventRegistration']>, ParentType, ContextType>;
   nextFightByMat?: Resolver<Maybe<ResolversTypes['Fight']>, ParentType, ContextType, RequireFields<QueryNextFightByMatArgs, 'matId'>>;
   participant?: Resolver<Maybe<ResolversTypes['Participant']>, ParentType, ContextType, RequireFields<QueryParticipantArgs, 'id'>>;
@@ -1155,9 +1121,9 @@ export type QueryResolvers<ContextType = Context, ParentType extends ResolversPa
   weightCategories?: Resolver<Array<ResolversTypes['WeightCategory']>, ParentType, ContextType>;
   weightCategoriesByAgeGroup?: Resolver<Array<ResolversTypes['WeightCategory']>, ParentType, ContextType, RequireFields<QueryWeightCategoriesByAgeGroupArgs, 'ageGroupId'>>;
   weightCategoriesByDiscipline?: Resolver<Array<ResolversTypes['WeightCategory']>, ParentType, ContextType, RequireFields<QueryWeightCategoriesByDisciplineArgs, 'disciplineId'>>;
-}>;
+};
 
-export type UserResolvers<ContextType = Context, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = ResolversObject<{
+export type UserResolvers<ContextType = Context, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = {
   avatar?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   dateOfBirth?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
@@ -1174,9 +1140,9 @@ export type UserResolvers<ContextType = Context, ParentType extends ResolversPar
   registrations?: Resolver<Array<ResolversTypes['EventRegistration']>, ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type WeightCategoryResolvers<ContextType = Context, ParentType extends ResolversParentTypes['WeightCategory'] = ResolversParentTypes['WeightCategory']> = ResolversObject<{
+export type WeightCategoryResolvers<ContextType = Context, ParentType extends ResolversParentTypes['WeightCategory'] = ResolversParentTypes['WeightCategory']> = {
   ageGroup?: Resolver<ResolversTypes['AgeGroup'], ParentType, ContextType>;
   brackets?: Resolver<Array<ResolversTypes['Bracket']>, ParentType, ContextType>;
   competitionRegistrations?: Resolver<Array<ResolversTypes['CompetitionRegistration']>, ParentType, ContextType>;
@@ -1190,9 +1156,9 @@ export type WeightCategoryResolvers<ContextType = Context, ParentType extends Re
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   weight?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-}>;
+};
 
-export type Resolvers<ContextType = Context> = ResolversObject<{
+export type Resolvers<ContextType = Context> = {
   AgeGroup?: AgeGroupResolvers<ContextType>;
   AuthPayload?: AuthPayloadResolvers<ContextType>;
   Bracket?: BracketResolvers<ContextType>;
@@ -1212,5 +1178,5 @@ export type Resolvers<ContextType = Context> = ResolversObject<{
   Query?: QueryResolvers<ContextType>;
   User?: UserResolvers<ContextType>;
   WeightCategory?: WeightCategoryResolvers<ContextType>;
-}>;
+};
 
