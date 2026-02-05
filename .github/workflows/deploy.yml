@@ -47,7 +47,7 @@ jobs:
             npm run generate-schema
             npm run codegen
             if [ "$RUN_MIGRATE" = "true" ]; then
-              npm run migrate
+              npm run migrate:deploy
             fi
             npm run build
             pm2 restart backend || pm2 start dist/index.js --name backend
