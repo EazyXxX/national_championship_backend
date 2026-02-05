@@ -1,9 +1,13 @@
 import { config } from 'dotenv';
+import fs from 'fs';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 
-// Загружаем переменные окружения из .env файла
+// Загружаем переменные окружения из .env.local (если есть) и .env
+if (fs.existsSync('.env.local')) {
+  config({ path: '.env.local' });
+}
 config();
 
 const globalForPrisma = globalThis as unknown as {

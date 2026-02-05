@@ -32,6 +32,15 @@ npm run migrate
 npm run dev
 ```
 
+## Окружения: локально vs прод
+
+Бэкенд сначала читает `.env.local`, а затем `.env`.
+
+- Локальная разработка: используйте `.env.local` (например, `PORT=5001`, `BASE_URL=http://localhost:5001`).
+- Прод на ВМ: используйте только `.env` (например, `PORT=5000`, `BASE_URL=https://api.pankrationrostovregion.ru`).
+
+Так локальный запуск не конфликтует с продом по порту и URL.
+
 ## API
 
 GraphQL endpoint: `http://localhost:5000/graphql`
