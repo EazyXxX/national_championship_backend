@@ -1667,7 +1667,7 @@ export const resolvers = {
         },
       });
     },
-    updateFightScores: async (_parent, { fightId, participant1Score, participant2Score, participant1Submission, participant2Submission }, { prisma, user }: Context) => {
+    updateFightScores: async (_parent, { fightId, participant1Score, participant2Score, participant1Penalty, participant2Penalty, participant1Submission, participant2Submission }, { prisma, user }: Context) => {
       const validators = new BracketValidators(prisma);
       validators.requireAuth(user);
       
@@ -1698,6 +1698,8 @@ export const resolvers = {
       const updateData: any = {
         participant1Score: participant1Score !== undefined ? participant1Score : undefined,
         participant2Score: participant2Score !== undefined ? participant2Score : undefined,
+        participant1Penalty: participant1Penalty !== undefined ? participant1Penalty : undefined,
+        participant2Penalty: participant2Penalty !== undefined ? participant2Penalty : undefined,
         participant1Submission: participant1Submission !== undefined ? participant1Submission : undefined,
         participant2Submission: participant2Submission !== undefined ? participant2Submission : undefined,
       };
@@ -1711,6 +1713,48 @@ export const resolvers = {
       return prisma.fight.update({
         where: { id: fightId },
         data: updateData,
+        include: {
+          bracket: true,
+          mat: true,
+          judge: true,
+          participant1: true,
+          participant2: true,
+          winner: true,
+        },
+      });
+    },
+    addFightTime: async (_parent, { fightId, seconds }, { prisma, user }: Context) => {
+      const validators = new BracketValidators(prisma);
+      validators.requireAuth(user);
+
+      const fight = await prisma.fight.findUnique({
+        where: { id: fightId },
+        include: {
+          mat: {
+            include: {
+              judges: {
+                include: { judge: true },
+              },
+            },
+          },
+        },
+      });
+
+      if (!fight) throw new GraphQLError('Бой не найден.');
+      if (fight.status !== 'IN_PROGRESS' && fight.status !== 'PAUSED') {
+        throw new GraphQLError('Добавлять время можно только пока бой идёт или на паузе.');
+      }
+      if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
+      if (seconds <= 0 || seconds > 3600) throw new GraphQLError('Укажите от 1 до 3600 секунд.');
+
+      await requireJudgeOnMat(user, fight.mat.judges, prisma);
+
+      const current = fight.totalPausedDuration ?? 0;
+      const newTotalPausedDuration = Math.max(0, current - seconds);
+
+      return prisma.fight.update({
+        where: { id: fightId },
+        data: { totalPausedDuration: newTotalPausedDuration },
         include: {
           bracket: true,
           mat: true,

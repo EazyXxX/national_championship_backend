@@ -264,6 +264,8 @@ model Fight {
   // Очки и результаты (один судья на бой)
   participant1Score         Int          @default(0) // очки участника 1
   participant2Score         Int          @default(0) // очки участника 2
+  participant1Penalty       Int          @default(0) // пенальти участника 1
+  participant2Penalty       Int          @default(0) // пенальти участника 2
   participant1Submission    Boolean      @default(false) // сабмишен участника 1
   participant2Submission    Boolean      @default(false) // сабмишен участника 2
   overtimePlayed            Boolean      @default(false) // был ли сыгран овертайм

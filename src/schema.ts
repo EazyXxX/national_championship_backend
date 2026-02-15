@@ -215,6 +215,8 @@ export const typeDefs = gql`
     # Очки и результаты (один судья на бой)
     participant1Score: Int!
     participant2Score: Int!
+    participant1Penalty: Int
+    participant2Penalty: Int
     participant1Submission: Boolean!
     participant2Submission: Boolean!
     overtimePlayed: Boolean!
@@ -412,9 +414,12 @@ export const typeDefs = gql`
       fightId: ID!
       participant1Score: Int
       participant2Score: Int
+      participant1Penalty: Int
+      participant2Penalty: Int
       participant1Submission: Boolean
       participant2Submission: Boolean
     ): Fight!
+    addFightTime(fightId: ID!, seconds: Int!): Fight!
     startOvertime(fightId: ID!): Fight!
     updateOvertimeScores(
       fightId: ID!
