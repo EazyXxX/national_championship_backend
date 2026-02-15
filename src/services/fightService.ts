@@ -35,11 +35,15 @@ export class FightService {
       return fight.participant1Id; // Участник 1 победил сабмишеном
     }
 
-    // 2. Проверяем очки после основного времени (один судья)
-    if (fight.participant1Score > fight.participant2Score) {
+    // 2. Проверяем очки после основного времени с учётом пенальти (эффективные очки = очки − пенальти)
+    const pen1 = fight.participant1Penalty ?? 0;
+    const pen2 = fight.participant2Penalty ?? 0;
+    const effective1 = fight.participant1Score - pen1;
+    const effective2 = fight.participant2Score - pen2;
+    if (effective1 > effective2) {
       return fight.participant1Id;
     }
-    if (fight.participant2Score > fight.participant1Score) {
+    if (effective2 > effective1) {
       return fight.participant2Id;
     }
 
