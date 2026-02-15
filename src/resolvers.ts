@@ -1685,8 +1685,8 @@ export const resolvers = {
       });
       
       if (!fight) throw new GraphQLError('Бой не найден.');
-      if (fight.status !== 'IN_PROGRESS') {
-        throw new GraphQLError('Очки можно вводить только пока бой в процессе. Бой должен быть начат и не завершен.');
+      if (fight.status !== 'IN_PROGRESS' && fight.status !== 'PAUSED') {
+        throw new GraphQLError('Очки можно вводить только пока бой в процессе или на паузе. Бой должен быть начат и не завершен.');
       }
       if (fight.isBye) throw new GraphQLError('Нельзя обновлять очки для автоматического прохода.');
       if (!fight.mat) throw new GraphQLError('На бой не назначен ковер.');
